@@ -556,7 +556,8 @@ export default function ProfilePage() {
               >
                 <option value="вільний художник">вільний художник</option>
                 <option value="початківець">початківець</option>
-                <option value="професіонал">професіонал</option>
+                <option value="професійний художник">професійний художник</option>
+                <option value="відомий художник">відомий художник</option>
               </select>
             </div>
             <div>
