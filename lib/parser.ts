@@ -550,7 +550,7 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
   const positive =
     /open call|opencall|deadline|дедлайн|резиденц|грант|виставк|конкурс|подати|заявк|call for|residency|exhibition|award|prize|стипенд/
   const negative =
-    /howtogetit|рекомендац|порад|реклам|підпис|промокод|курс з|вебінар|розбір портфоліо|як написати|практичний крок/
+    /howtogetit|рекомендац|порад|реклам|підпис|промокод|курс з|вебінар|розбір портфоліо|як написати|практичний крок|команда\s*(арт\s*бот|art\s*bot)|підтримати\s*(канал|розвиток)|банку|номер\s*картки|з\s*повагою,\s*команда|якщо\s*ви\s*цінуєте\s*нашу\s*роботу/
 
   const drafts: Array<{ text: string; external: string; postHref: string; bold: string }> = []
 
@@ -564,6 +564,8 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
     if (!text || text.length < 40) return
 
     const low = text.toLowerCase()
+    // Жорстко пропускаємо саморекламу каналу ART BOT (не можливості)
+    if (/команда\s*(арт\s*бот|art\s*bot)|підтримати\s*(канал|розвиток)|з\s*повагою,\s*команда|якщо\s*ви\s*цінуєте\s*нашу\s*роботу|банку|номер\s*картки/i.test(text)) return
     if (!positive.test(low)) return
     if (negative.test(low) && !/дедлайн|deadline|open call|резиденц|грант/.test(low)) return
 
