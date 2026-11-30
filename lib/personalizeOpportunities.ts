@@ -235,13 +235,12 @@ function profileHasUkraine(profile: any): boolean {
   )
 }
 
-function forceArtFineNationForUkraine(
+function forceArtFineNation(
   profile: any,
   opportunities: any[],
   ranked: PersonalizedOpportunity[]
 ): PersonalizedOpportunity[] {
-  if (!profileHasUkraine(profile)) return ranked
-
+  // Хардкод для будь-якої добірки, незалежно від географії
   let afnOpp: any = null
   const source = opportunities || []
   for (let i = 0; i < source.length; i += 1) {
@@ -263,14 +262,14 @@ function forceArtFineNationForUkraine(
   const forced: PersonalizedOpportunity = {
     opportunity: existingIndex >= 0 ? ranked[existingIndex].opportunity : afnOpp,
     score: 99,
-    reasons: ['Гарантоване джерело для України: Art Fine Nation'],
+    reasons: ['Гарантоване джерело: Art Fine Nation'],
   }
 
   if (existingIndex >= 0) {
     const current = ranked[existingIndex]
     forced.opportunity = current.opportunity
     forced.reasons = Array.from(
-      new Set(['Гарантоване джерело для України: Art Fine Nation', ...current.reasons])
+      new Set(['Гарантоване джерело: Art Fine Nation', ...current.reasons])
     )
     ranked.splice(existingIndex, 1)
   }
@@ -338,7 +337,7 @@ export function scoreOpportunityForUser(profile: any, opp: any): PersonalizedOpp
 
   const techHits = hasOverlap(userTechs, oppTechs)
   if (techHits.length > 0) {
-    score += 20
+    score += 30
     reasons.push(`Техніки: ${techHits.slice(0, 3).join(', ')}`)
   } else if (oppTechs.length === 0) {
     score += 6
@@ -346,12 +345,12 @@ export function scoreOpportunityForUser(profile: any, opp: any): PersonalizedOpp
 
   const genreHits = hasOverlap(userGenres, oppGenres)
   if (genreHits.length > 0) {
-    score += 10
+    score += 18
     reasons.push('Збіг жанру / тематики')
   }
 
   if (userTypes.length > 0 && oppType && userTypes.some((t) => oppType.includes(t) || t.includes(oppType))) {
-    score += 10
+    score += 16
     reasons.push(`Тип: ${opp.type || opp.category}`)
   }
 
@@ -389,7 +388,7 @@ export function personalizeOpportunities(
   opportunities: any[],
   options?: { minScore?: number; limit?: number }
 ): PersonalizedOpportunity[] {
-  const minScore = options?.minScore ?? 48
+  const minScore = options?.minScore ?? 60
   const limit = options?.limit ?? 20
   const list = opportunities || []
 
@@ -398,6 +397,6 @@ export function personalizeOpportunities(
     .filter((item): item is PersonalizedOpportunity => !!item && item.score >= minScore)
     .sort((a, b) => b.score - a.score)
 
-  const withGuaranteedAfn = forceArtFineNationForUkraine(profile, list, ranked)
+  const withGuaranteedAfn = forceArtFineNation(profile, list, ranked)
   return withGuaranteedAfn.slice(0, limit)
 }
