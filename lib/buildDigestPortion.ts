@@ -146,13 +146,12 @@ function findAfnInPool(pool: any[]): any | null {
   return null
 }
 
-function pinAfnIfUkraine(
+function pinAfnAlways(
   selected: PersonalizedOpportunity[],
   pool: any[],
   profile: any
 ): PersonalizedOpportunity[] {
-  if (!profileWantsUkraine(profile)) return selected
-
+  // Хардкод Art Fine Nation для будь-якої добірки
   const afnOpp = findAfnInPool(pool)
   if (!afnOpp || !afnOpp.id) return selected
 
@@ -168,7 +167,7 @@ function pinAfnIfUkraine(
   const pinned: PersonalizedOpportunity = {
     opportunity: afnOpp,
     score: 99,
-    reasons: ['Гарантоване джерело для України: Art Fine Nation'],
+    reasons: ['Гарантоване джерело: Art Fine Nation'],
   }
   return [pinned].concat(without)
 }
@@ -301,7 +300,7 @@ export function buildDigestPortion(options: {
     }
   }
 
-  selected = pinAfnIfUkraine(selected, pool, options.profile)
+  selected = pinAfnAlways(selected, pool, options.profile)
 
   // Обмеження різноманітності: не більше 6 карток з одного джерела
   const MAX_PER_SOURCE = 6
