@@ -641,6 +641,118 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
   return opportunities
 }
 
+
+export async function parseNshuDir(logs: string[] = []): Promise<ParsedOpportunity[]> {
+  const opportunities: ParsedOpportunity[] = []
+  const pageUrl = 'https://t.me/s/nshu_dir'
+  const html = await fetchText(pageUrl, 10000)
+  if (!html) {
+    logs.push('НСХУ Дирекція: сторінка не відкрилась')
+    return opportunities
+  }
+
+  const $ = cheerio.load(html)
+  const blocks = $('.tgme_widget_message_wrap, .tgme_widget_message')
+  logs.push(`НСХУ Дирекція: блоків на сторінці ${blocks.length}`)
+
+  const positive = /виставк|open call|подати|заявк|відбір|робіт|творів|дедлайн|до \d|не пізніше/i
+
+  blocks.each((_, element) => {
+    const $el = $(element)
+    const text = $el.find('.tgme_widget_message_text').text().replace(/\s+/g, ' ').trim()
+    if (!text || text.length < 60) return
+    if (!positive.test(text)) return
+
+    const postHref =
+      $el.find('a.tgme_widget_message_date').attr('href') ||
+      $el.find('.tgme_widget_message_date').attr('href') ||
+      pageUrl
+
+    let external = ''
+    $el.find('a').each((__, a) => {
+      if (external) return
+      const href = String($(a).attr('href') || '')
+      if (/^https?:\/\//i.test(href) && !/t\.me\/|telegram\.me\//i.test(href)) {
+        external = href
+      }
+    })
+
+    const bold = $el.find('b, strong').first().text().replace(/\s+/g, ' ').trim()
+    let title = bold && bold.length >= 8 ? bold : text.split(/[.\n•]/)[0].slice(0, 140).trim()
+    if (!title || title.length < 6) return
+
+    const sourceUrl = external || postHref
+    const deadline = extractDeadlineFromText(text)
+    if (!isOpportunityValid(title, text, deadline, sourceUrl)) return
+
+    const geo = inferCountry(text)
+    opportunities.push(
+      baseOpportunity({
+        source_name: 'Дирекція виставок НСХУ',
+        title,
+        link: sourceUrl,
+        source_url: sourceUrl,
+        type: inferType(title, text),
+        deadline,
+        country: geo.country,
+        eligible_countries: geo.eligible,
+        languages: ['uk'],
+        ukrainians_eligible: true,
+        raw_description: text.slice(0, 500),
+      })
+    )
+  })
+
+  logs.push(`НСХУ Дирекція після фільтра: ${opportunities.length}`)
+  return opportunities
+}
+
+export async function parseArtFond(logs: string[] = []): Promise<ParsedOpportunity[]> {
+  const opportunities: ParsedOpportunity[] = []
+  const pageUrl = 'https://artfond.me/en/open-calls'
+  const html = await fetchText(pageUrl, 12000)
+  if (!html) {
+    logs.push('ARTFOND: сторінка не відкрилась')
+    return opportunities
+  }
+
+  const $ = cheerio.load(html)
+  logs.push('ARTFOND: сторінка завантажена')
+
+  $('a[href*="/opportunities/"], article, .opportunity, .card').each((_, el) => {
+    const $el = $(el)
+    const title = ($el.find('h2, h3, .title').first().text() || $el.text()).replace(/\s+/g, ' ').trim().slice(0, 140)
+    if (!title || title.length < 10) return
+    if (!/open call|exhibition|виставк|call for/i.test(title + $el.text())) return
+
+    const href = $el.attr('href') || $el.find('a').attr('href') || ''
+    const link = href.startsWith('http') ? href : href ? `https://artfond.me${href}` : pageUrl
+
+    const blob = $el.text().replace(/\s+/g, ' ').trim()
+    const deadline = extractDeadlineFromText(blob)
+    if (!isOpportunityValid(title, blob, deadline, link)) return
+
+    opportunities.push(
+      baseOpportunity({
+        source_name: 'ARTFOND',
+        title,
+        link,
+        source_url: link,
+        type: inferType(title, blob),
+        deadline,
+        country: /Україн|Ukraine|Київ|Львів|Одес/i.test(blob) ? 'Україна' : 'International',
+        eligible_countries: ['International'],
+        languages: ['en', 'uk'],
+        ukrainians_eligible: true,
+        raw_description: blob.slice(0, 400),
+      })
+    )
+  })
+
+  logs.push(`ARTFOND після фільтра: ${opportunities.length}`)
+  return opportunities
+}
+
 export async function parseSocialMediaAndHashtags(): Promise<ParsedOpportunity[]> {
   return parseArtBotMe()
 }
@@ -955,6 +1067,22 @@ export async function fetchFromApprovedSources(logs: string[] = []): Promise<Par
     allOpportunities.push.apply(allOpportunities, artBotResults)
   } catch (err: any) {
     logs.push(`Помилка ART BOT: ${err.message}`)
+  }
+
+  logs.push('Збір можливостей з Дирекції виставок НСХУ (t.me/nshu_dir)...')
+  try {
+    const nshuResults = await parseNshuDir(logs)
+    allOpportunities.push.apply(allOpportunities, nshuResults)
+  } catch (err: any) {
+    logs.push(`Помилка НСХУ Дирекція: ${err.message}`)
+  }
+
+  logs.push('Збір можливостей з ARTFOND (artfond.me)...')
+  try {
+    const artfondResults = await parseArtFond(logs)
+    allOpportunities.push.apply(allOpportunities, artfondResults)
+  } catch (err: any) {
+    logs.push(`Помилка ARTFOND: ${err.message}`)
   }
 
   logs.push('Збір можливостей з українських інституцій (УКФ)...')
