@@ -26,7 +26,7 @@ export const ART_FINE_NATION_URL =
 
 const FETCH_TIMEOUT_MS = 8000
 const SERPER_TIMEOUT_MS = 9000
-const SERPER_MAX_QUERIES = 10
+const SERPER_MAX_QUERIES = 15
 const SERPER_RESULTS_PER_QUERY = 8
 
 const LISTING_TITLE_RE =
@@ -862,6 +862,11 @@ export async function searchNewPagesViaSerper(logs: string[] = []): Promise<Pars
     `гранти для митців Україна ${year} відкритий конкурс`,
     `site:ucf.in.ua конкурс ${year}`,
     `site:e-flux.com open call exhibition ${year}`,
+    `open call exhibition ${year} call for artists deadline`,
+    `group exhibition open call ${year} artists`,
+    `виставка open call ${year} подати роботи художники`,
+    `call for artists exhibition ${year} international deadline`,
+    `участь у виставці open call ${year} Україна`,
   ].slice(0, SERPER_MAX_QUERIES)
 
   const found: ParsedOpportunity[] = []
