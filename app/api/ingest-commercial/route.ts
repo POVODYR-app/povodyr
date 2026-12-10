@@ -84,64 +84,31 @@ const SEARCH_EXCLUDES =
   '-facebook -instagram -etsy -amazon -olx -pinterest -shop -blog -prints -muralist -"wall painting" -coatings -"painting contractors" -"paint by numbers" -"картини за номерами" -"artist bio" -"available works" -"represented by" -forecast -trend -akimbo -"canadian citizens" -"residents of Canada only" -codaworx -artworkarchive'
 const SEARCH_QUERIES: SearchQuery[] = [
   {
-    q: `site:prozorro.gov.ua/uk/tender (живопис OR "оригінальні картини" OR "твори мистецтва" OR "художні полотна") 2026 -фарба -емаль -малярний ${SEARCH_EXCLUDES}`,
+    q: `"looking to buy" OR "looking to purchase" OR "want to commission" ("original paintings" OR "original artwork" OR "fine art paintings") (hotel OR hospital OR lobby OR office OR corporate) 2026 -facebook -instagram -etsy -amazon -olx -pinterest -shop`,
+    locale: { gl: 'us', hl: 'en' },
+  },
+  {
+    q: `"commission original paintings" OR "purchase original artwork" OR "buy original paintings" (hotel lobby OR hospital OR corporate office OR "interior designer") 2026 -facebook -instagram -etsy -amazon`,
+    locale: { gl: 'us', hl: 'en' },
+  },
+  {
+    q: `"art for hotel" OR "artwork for lobby" OR "paintings for hospital" (commission OR purchase OR buy OR "looking for") 2026 -facebook -instagram -etsy -amazon -olx`,
+    locale: { gl: 'us', hl: 'en' },
+  },
+  {
+    q: `"купити" OR "замовити" OR "закупівля" ("оригінальні картини" OR живопис OR полотна) (готель OR лікарня OR офіс OR холл OR лобі) 2026 -facebook -instagram -etsy -amazon -olx -pinterest`,
     locale: { gl: 'ua', hl: 'uk' },
   },
   {
-    q: `"закупівля" (живопис OR "оригінальні картини") (готель OR лікарня OR університет OR офіс OR холл OR лобі) 2026 ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'ua', hl: 'uk' },
-  },
-  {
-    q: `"оформлення" (інтер'єру OR простору OR лобі OR холу OR офісу OR готелю OR лікарні) (картинами OR живописом OR полотнами) ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'ua', hl: 'uk' },
-  },
-  {
-    q: `"international call" OR "open to international artists" OR "no nationality restriction" (artwork OR paintings OR "site-specific") (hotel OR hospital OR theatre OR library OR lobby) 2026 ${SEARCH_EXCLUDES}`,
+    q: `"looking for Ukrainian artists" OR "commission paintings Ukrainian" OR "Ukrainian painters" (hotel OR hospital OR lobby OR interiors OR "art consultant") -facebook -instagram -etsy`,
     locale: { gl: 'us', hl: 'en' },
   },
   {
-    q: `(RFQ OR RFP OR EOI OR "request for qualifications") ("original paintings" OR "fine art" OR "site-specific artwork") (hotel OR hospital OR library OR lobby OR theatre) 2026 ${SEARCH_EXCLUDES}`,
+    q: `"interior designer" OR "art consultant" ("commission paintings" OR "purchase original art" OR "looking for artists") (hotel OR office OR lobby) 2026 -facebook -instagram -etsy -amazon`,
     locale: { gl: 'us', hl: 'en' },
   },
   {
-    q: `"art for interiors" OR "artwork for commercial spaces" OR "lobby artwork" ("original paintings" OR "fine art") (hotel OR hospital OR office) ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'uk', hl: 'en' },
-  },
-  {
-    q: `site:ted.europa.eu ("works of art" OR "original paintings") (acquisition OR commission OR supply) 2026 ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'de', hl: 'en' },
-  },
-  
-  {
-    q: `"site-specific artwork" (RFQ OR EOI OR "expression of interest") (library OR hospital OR theatre OR "community centre") 2026 -facebook -instagram -etsy -amazon -directory`,
-    locale: { gl: 'us', hl: 'en' },
-  },
-  {
-    q: `"open to international artists" OR "no nationality restriction" OR "artists of all nationalities" (RFQ OR RFP OR "public art commission" OR "site-specific") 2026 ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'us', hl: 'en' },
-  },
-  {
-    q: `site:ted.europa.eu ("artistic services" OR "public art" OR "works of art" OR sculpture) (commission OR acquisition) 2026 -painting -coatings -travaux`,
-    locale: { gl: 'ie', hl: 'en' },
-  },
-  {
-    q: `"percent for art" OR "art in public places" (international OR "open to all artists") (RFQ OR commission) 2026 ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'us', hl: 'en' },
-  },
-  {
-    q: `"купити" OR "замовити" OR "закупівля" ("оригінальні картини" OR живопис OR полотна) (готель OR лікарня OR офіс OR холл OR лобі) (україн OR Ukraine OR "українських художників") ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'ua', hl: 'uk' },
-  },
-  {
-    q: `"commission original paintings" OR "purchase original artwork" OR "looking to buy original paintings" (hotel OR hospital OR lobby OR office) (Ukraine OR Ukrainian OR "open to international") ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'us', hl: 'en' },
-  },
-  {
-    q: `"looking for Ukrainian artists" OR "commission paintings Ukrainian artists" OR "Ukrainian painters for" (hotel OR hospital OR lobby OR interiors) ${SEARCH_EXCLUDES}`,
-    locale: { gl: 'us', hl: 'en' },
-  },
-  {
-    q: `"original paintings for" (hotel lobby OR hospital OR corporate office) (commission OR purchase OR buy) 2026 ${SEARCH_EXCLUDES}`,
+    q: `"art for interiors" OR "lobby artwork" ("original paintings" OR "fine art") (commission OR purchase) 2026 -facebook -instagram -etsy -amazon -shop -blog`,
     locale: { gl: 'uk', hl: 'en' },
   },
 ]
