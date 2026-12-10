@@ -221,6 +221,7 @@ function isOpportunityValid(
   if (BANNED_REGION_RE.test(banBlob)) return false
     if (/t\.me\//i.test(String(link || '')) && !isAllowedTelegramSource(String(link || ''))) return false
   if (DEAD_URL_RE.test(String(link || ''))) return false
+  if (/instagram\.com|facebook\.com\/p\//i.test(String(link || ''))) return false
   if (looksLikeListing(title, String(link || ''))) return false
 
   const titleLower = title.toLowerCase()
