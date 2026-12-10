@@ -479,10 +479,11 @@ export function isRealBuyerRequest(input: CommercialDemandInput): boolean {
     if (/купимо|замовимо|закупівл|purchase|commission|looking to (buy|purchase|commission)|looking to buy/i.test(combined)) return true
   }
   // Галереї / консультанти, відкриті до оригінальних робіт (можна запропонувати свої картини)
+  const isPureArtistPage = /my (own )?work|artist selling|продаю свої|мої роботи|fine art for interior design|oc designer source|designer & artist/i.test(combined)
   if (
     /gallery|галере|art consultant|interior designer/i.test(combined) &&
     /original (paintings?|artwork|art)/i.test(combined) &&
-    !/my (own )?work|artist selling|продаю свої|мої роботи/i.test(combined) &&
+    !isPureArtistPage &&
     !isArtistSaleEvent(combined)
   ) return true
   return false
