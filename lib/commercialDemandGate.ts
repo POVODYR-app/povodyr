@@ -62,13 +62,14 @@ const ART_OBJECT_PATTERNS = [
   /придбання (картин|живопису|творів мистецтва)/i,
   /public art(work)?s?/i,
   /site[-\s]?specific artwork/i,
-    /permanent (outdoor )?public artwork/i,
+  /permanent (outdoor )?public artwork/i,
   /оформлення[\s\S]{0,40}(картин|живопис|полотн)/i,
   /картини для (готелю|лікарні|офісу|ресторану|холу|лобі)/i,
   /paintings for (the )?(hotel|hospital|lobby|office|restaurant|public)/i,
   /artwork for (commercial|public|hotel|hospital|lobby) (spaces?|interiors?)?/i,
   /lobby artwork/i,
   /site[-\s]?specific/i,
+  /original paintings for/i,
 ]
 
 const DEMAND_PATTERNS = [
@@ -77,50 +78,60 @@ const DEMAND_PATTERNS = [
   /купимо\s[\s\S]{0,40}(картин|живопис|полотн|арт)/i,
   /куплю\s[\s\S]{0,40}(картин|живопис|полотн|арт)/i,
   /замовити\s[\s\S]{0,40}картин/i,
+  /замовимо\s[\s\S]{0,40}(картин|живопис|полотн)/i,
   /закуп(івля|ити|овуємо)\s[\s\S]{0,60}(картин|живопис|полотн|творів мистецтва)/i,
   /looking to (purchase|buy|source|commission) (original )?(art|paintings?|artwork)/i,
   /looking for (original )?(paintings?|artwork)/i,
+  /looking to buy original/i,
   /needed:?\s*(original )?(paintings?|artwork)/i,
   /колекці(я|онер)[\s\S]{0,40}(шука|куп)/i,
   /арт[-\s]?оренд/i,
   /art rental/i,
   /purchase (original )?(art|paintings?|artwork)/i,
+  /purchase original (paintings?|artwork)/i,
   /buy (original )?(paintings?|artwork)/i,
-    /commission (original )?(paintings?|artwork)/i,
+  /commission (original )?(paintings?|artwork)/i,
+  /commission original (paintings?|artwork)/i,
   /оформлення[\s\S]{0,40}(картин|живопис|полотн)/i,
   /картини для (готелю|лікарні|офісу|ресторану|холу|лобі)/i,
   /paintings for (the )?(hotel|hospital|lobby|office|restaurant)/i,
   /artwork for (commercial|public|hotel|hospital|lobby)/i,
+  /art for (hotel|hospital|lobby|interiors)/i,
   /international call[\s\S]{0,80}site[-\s]?specific/i,
   /no nationality/i,
   /request for qualifications/i,
   /\bRF[PQ]\b[\s\S]{0,80}(artwork|paintings?|fine art|site[-\s]?specific|library|hospital|theatre|theater)/i,
   /купимо[\s\S]{0,30}(оригінальн|картин|живопис)/i,
   /замовимо[\s\S]{0,30}(оригінальн|картин|живопис)/i,
-  /purchase original (paintings?|artwork)/i,
-  /commission original (paintings?|artwork)/i,
   /looking for Ukrainian (artists?|painters?)/i,
+  /interior designer[\s\S]{0,60}(commission|purchase|looking for)/i,
+  /art consultant[\s\S]{0,60}(commission|purchase|looking for)/i,
 ]
 
 const STRONG_BUYER_PATTERNS = [
   /looking to (purchase|buy|source|commission) (original )?(art|paintings?|artwork)/i,
+  /looking to buy original/i,
   /купимо\s[\s\S]{0,40}(картин|живопис|полотн|арт)/i,
   /куплю\s[\s\S]{0,40}(картин|живопис|полотн|арт)/i,
   /шука(ємо|ю|є)\s[\s\S]{0,40}картин/i,
   /потрібн(і|а|о)\s[\s\S]{0,40}картин/i,
   /закуп(івля|ити|овуємо)\s[\s\S]{0,60}(картин|живопис|полотн|творів мистецтва)/i,
   /purchase (original )?(art|paintings?|artwork)/i,
+  /purchase original (paintings?|artwork)/i,
   /buy (original )?(paintings?|artwork)/i,
   /we need original paintings/i,
   /commission original (paintings?|artwork)/i,
+  /commission (original )?(paintings?|artwork)/i,
   /request for (proposal|qualifications)[\s\S]{0,100}(artwork|paintings?|fine art|public art)/i,
   /\bRF[PQ]\b[\s\S]{0,100}(artwork|paintings?|fine art|public art|живопис|картин)/i,
   /art acquisition/i,
-    /придбання (картин|живопису|творів мистецтва)/i,
+  /придбання (картин|живопису|творів мистецтва)/i,
   /оформлення[\s\S]{0,40}(картин|живопис|полотн)/i,
   /paintings for (the )?(hotel lobby|hospital|corporate office)/i,
+  /art for (hotel|hospital|lobby)/i,
   /international call[\s\S]{0,80}site[-\s]?specific/i,
   /request for qualifications[\s\S]{0,80}(library|hospital|theatre|theater|community)/i,
+  /looking for Ukrainian (artists?|painters?)/i,
 ]
 
 const TALENT_NOT_BUYER_PATTERNS = [
@@ -161,12 +172,12 @@ const ARTIST_SALE_EVENT_PATTERNS = [
   /studio (clearance|sale)/i,
   /affordable opportunity for people to (start|continue) their art collections/i,
   /all for immediate sale/i,
-    /over \d+ artists selling/i,
+  /over \d+ artists selling/i,
   /artfest/i,
   /kids['’`]?\s*gallery/i,
   /children can purchase original artwork/i,
   /festival artists/i,
-   /art (show|festival|extravaganza)/i,
+  /art (show|festival|extravaganza)/i,
   /fundraiser/i,
   /благодійн/i,
   /open-air gallery/i,
@@ -240,7 +251,6 @@ const JUNK_PATTERNS = [
   /стінопис/i,
   /мураліст/i,
   /sponsored feature/i,
-    /sponsored feature/i,
   /guidelines for public art/i,
   /public art committee/i,
   /guidelines for public art acquisition/i,
@@ -275,7 +285,7 @@ const JOB_BOARD_URL = /work\.ua|robota\.ua|djinni|hh\.ua|linkedin\.com\/jobs/i
 const MARKETPLACE_URL = /prom\.ua|rozetka|etsy\.com|amazon\.|olx\.ua/i
 const ARTIST_BLOG_OR_FICTION_URL =
   /angelacameron\.com|arkush\.net|thirdandwall\.com|heiek\.de|rogersphotography\.com|despinapaintings\.com|onthewight\.com|leanesuarezgroup\.com|sheldonfineartnaples\.com|mus3ums\.com|starbridge\.ai|highergov\.com|bidbanana\.com|arts\.texas\.gov|oregon\.gov\/biz\/aboutus\/artscommission\/Documents|\/blogs\/|\/q-a-|\/commercial-artwork/i
-  const LISTING_OR_EMPTY_URL =
+const LISTING_OR_EMPTY_URL =
   /olx\.ua\/(?:uk\/)?list\/|gsa\.acgov\.org\/do-business-with-us\/contracting-opportunities\/?$|arts\.texas\.gov\/initiatives\/public-art/i
 const CANADA_ONLY_PORTAL_URL = /akimbo\.ca/i
 const SOCIAL_SHALLOW_URL =
@@ -328,7 +338,6 @@ export function isPaidPublicCommission(text: string): boolean {
 
 export function isExhibitNotPurchase(text: string): boolean {
   if (!blobHas(EXHIBIT_NOT_PURCHASE_PATTERNS, text)) return false
-  // Навіщо: RFQ / site-specific з гонораром — це комісія, не «виставка подивитись».
   if (isPaidPublicCommission(text)) return false
   if (/€\s*\d|\$\s*\d|budget|дедлайн|deadline|гонорар/i.test(text) && hasArtPurchaseObject(text)) return false
   return true
@@ -389,6 +398,7 @@ export function hasStalePlanYear(text: string, now = new Date()): boolean {
   }
   return hasPast && !hasCurrentOrFuture
 }
+
 export function hasStaleNewsYear(text: string, now = new Date()): boolean {
   const currentYear = now.getFullYear()
   const years = text.match(/20\d{2}/g) || []
@@ -403,6 +413,7 @@ export function hasStaleNewsYear(text: string, now = new Date()): boolean {
   }
   return hasOldNewsYear && !hasCurrentOrFuture
 }
+
 function failsSharedRejects(combined: string, url: string): boolean {
   if (isExhibitNotPurchase(combined)) return true
   if (isArtistSaleEvent(combined)) return true
@@ -464,9 +475,8 @@ export function isRealBuyerRequest(input: CommercialDemandInput): boolean {
   if (isTalentNotBuyer(combined) && !strongBuyer && !procurement && !rfqCommission) return false
   if (procurement || rfqCommission) return true
   if (strongBuyer && artObject) return true
-  // Для звичайного demand вимагаємо явний purchase/commission, а не просто згадку картин
   if (hasDemandSignal(combined) && artObject && !isTalentNotBuyer(combined)) {
-    if (/купимо|замовимо|закупівл|purchase original|commission original|looking to (buy|purchase|commission)/i.test(combined)) return true
+    if (/купимо|замовимо|закупівл|purchase original|commission original|looking to (buy|purchase|commission)|looking to buy original/i.test(combined)) return true
   }
   return false
 }
