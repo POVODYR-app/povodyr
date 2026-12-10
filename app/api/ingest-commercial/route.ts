@@ -82,6 +82,18 @@ const CURATED_SOURCES: { url: string; name: string }[] = [
     url: 'https://www.loriginal.org/en/buy-art/south-carolina',
     name: "L'Original Gallery — buy original art / artists can submit (South Carolina)",
   },
+  {
+    url: 'https://www.zatista.com',
+    name: 'Zatista — online gallery representing artists (original paintings, open to submissions)',
+  },
+  {
+    url: 'https://lartgallery.ua',
+    name: "L'ART GALLERY (Kyiv) — Ukrainian art, open to proposals from artists",
+  },
+  {
+    url: 'https://artdom.com.ua/ua/informatsiya/kupumo-kartini-ukranskikh-khudozhnikv/',
+    name: 'ArtDom — buyout of paintings by Ukrainian artists (including contemporary)',
+  },
 ]
 
 const SEARCH_EXCLUDES =
@@ -653,15 +665,19 @@ export async function GET(request: NextRequest) {
       let items = await extractCommercialItems(source.name, source.url, text)
       if (!items.length) {
         const country = inferCountry('', source.url)
+        const isGallery = /loriginal|zatista|lartgallery|artdom/i.test(source.url)
+        const galleryNote = isGallery
+          ? ' Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.'
+          : ''
         items = [
           {
             title: stripListingChrome(source.name).slice(0, 220),
-            description: stripListingChrome(text).slice(0, 600),
-            what_is_needed: 'Public artwork / site-specific commission (RFQ / EOI)',
+            description: (stripListingChrome(text).slice(0, 500) + galleryNote).slice(0, 800),
+            what_is_needed: isGallery ? 'Продаж / комісія оригінальних картин через галерею' : 'Public artwork / site-specific commission (RFQ / EOI)',
             organization: stripListingChrome(source.name).slice(0, 180),
             city: '',
             country,
-            subtype: 'commercial_project',
+            subtype: isGallery ? 'gallery' : 'commercial_project',
             budget: extractBudgetFromBlob(text).budget,
             currency: extractBudgetFromBlob(text).currency || inferCurrency(undefined, country),
             source_url: canonicalSourceUrl(source.url) || source.url,
