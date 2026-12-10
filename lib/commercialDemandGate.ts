@@ -478,5 +478,12 @@ export function isRealBuyerRequest(input: CommercialDemandInput): boolean {
   if (hasDemandSignal(combined) && (artObject || /paintings?|artwork|original/i.test(combined)) && !isTalentNotBuyer(combined)) {
     if (/купимо|замовимо|закупівл|purchase|commission|looking to (buy|purchase|commission)|looking to buy/i.test(combined)) return true
   }
+  // Галереї / консультанти, відкриті до оригінальних робіт (можна запропонувати свої картини)
+  if (
+    /gallery|галере|art consultant|interior designer/i.test(combined) &&
+    /original (paintings?|artwork|art)/i.test(combined) &&
+    !/my (own )?work|artist selling|продаю свої|мої роботи/i.test(combined) &&
+    !isArtistSaleEvent(combined)
+  ) return true
   return false
 }
