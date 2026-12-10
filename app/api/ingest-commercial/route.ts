@@ -482,7 +482,23 @@ async function saveIngestRun(payload: {
   }
 }
 
+const GALLERY_NOTE = ' Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.'
+
+function withGalleryNote(item: CommercialItem): CommercialItem {
+  const isGallery =
+    item.subtype === 'gallery' ||
+    /loriginal|zatista|lartgallery|artdom|gallery/i.test(`${item.source_url} ${item.organization} ${item.title}`)
+  if (!isGallery) return item
+  if (item.description && item.description.includes('Це галерея / консультант')) return item
+  return {
+    ...item,
+    description: ((item.description || '') + GALLERY_NOTE).slice(0, 1200),
+    subtype: item.subtype === 'gallery' ? 'gallery' : 'gallery',
+  }
+}
+
 async function upsertItem(item: CommercialItem) {
+  item = withGalleryNote(item)
   const { data: existing } = await supabase
     .from('commercial_opportunities')
     .select('id')
