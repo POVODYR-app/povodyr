@@ -360,7 +360,8 @@ async function extractCommercialItems(
 Ігноруй Facebook, Instagram, новини, виставки «to display» без гонорару, гранти на навчання, резиденції без комісії, вакансії, магазини, блоги художників, картини за номерами, плани закупівель e-lot /plans/ і UA-P- за минулі роки.
 НЕ ігноруй RFQ / RFP / EOI / request for qualifications / site-specific / public art, якщо інституція платить fee, production budget або бере роботу в колекцію.
 НЕ ігноруй галереї, art consultants та interior designers, які продають або купують оригінальні картини / artwork і відкриті до співпраці з художниками (buy original art, artists can submit, represent artists, commission original).
-Ігноруй чисті сторінки «artist selling own work» / «продаю свої картини», якщо це не галерея чи консультант.
+Для таких карток став subtype = "gallery" або "art_consultant" і в description додай коротке пояснення українською: «Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.»
+Ігноруй чисті сторінки «artist selling own work» / «продаю свої картини» / сайти одного художника або дизайнера, навіть якщо вони згадують галерею.
 Ігноруй «looking for artist / шукаємо художника», якщо немає купівлі, комісії, RFQ або гонорару за роботу.
 Ігноруй малярні тендери (фарба, емаль, wall painting, coatings, framing services, graffiti, мураліст як вакансія).
 source_url має бути прямим http/https посиланням на тендер, RFP або сторінку замовника. Не вигадуй URL.
