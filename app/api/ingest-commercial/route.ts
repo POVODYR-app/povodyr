@@ -78,6 +78,10 @@ const CURATED_SOURCES: { url: string; name: string }[] = [
     url: 'https://artafricamagazine.org/the-theatre-of-light-an-international-call-for-a-site-specific-artwork/',
     name: 'Teatro Goldoni Livorno — international site-specific artwork (no nationality limit)',
   },
+  {
+    url: 'https://www.loriginal.org/en/buy-art/south-carolina',
+    name: "L'Original Gallery — buy original art / artists can submit (South Carolina)",
+  },
 ]
 
 const SEARCH_EXCLUDES =
@@ -359,9 +363,11 @@ async function extractCommercialItems(
 Географія: будь-яка країна. Україна, Європа, США, Канада, Азія, Близький Схід, Австралія — без обмежень.
 Ігноруй Facebook, Instagram, новини, виставки «to display» без гонорару, гранти на навчання, резиденції без комісії, вакансії, магазини, блоги художників, картини за номерами, плани закупівель e-lot /plans/ і UA-P- за минулі роки.
 НЕ ігноруй RFQ / RFP / EOI / request for qualifications / site-specific / public art, якщо інституція платить fee, production budget або бере роботу в колекцію.
-НЕ ігноруй галереї, art consultants та interior designers, які продають або купують оригінальні картини / artwork і відкриті до співпраці з художниками (buy original art, artists can submit, represent artists, commission original).
-Для таких карток став subtype = "gallery" або "art_consultant" і в description додай коротке пояснення українською: «Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.»
-Ігноруй чисті сторінки «artist selling own work» / «продаю свої картини» / сайти одного художника або дизайнера, навіть якщо вони згадують галерею.
+ОБОВ’ЯЗКОВО включай галереї, art consultants та interior designers, які продають або купують оригінальні картини / artwork і відкриті до співпраці з художниками (фрази: buy original art, artists can submit, represent artists, commission original, sell your art, join as artist).
+Для таких карток:
+- subtype = "gallery" або "art_consultant"
+- в description обов’язково додай українською: «Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.»
+Ігноруй лише чисті сторінки одного художника або дизайнера, який продає лише свої роботи.
 Ігноруй «looking for artist / шукаємо художника», якщо немає купівлі, комісії, RFQ або гонорару за роботу.
 Ігноруй малярні тендери (фарба, емаль, wall painting, coatings, framing services, graffiti, мураліст як вакансія).
 source_url має бути прямим http/https посиланням на тендер, RFP або сторінку замовника. Не вигадуй URL.
