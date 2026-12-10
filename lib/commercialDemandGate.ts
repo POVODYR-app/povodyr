@@ -467,16 +467,16 @@ export function isRealBuyerRequest(input: CommercialDemandInput): boolean {
   const artObject = hasArtPurchaseObject(combined)
   const procurement = isProcurementSourceUrl(url) && artObject
   const rfqCommission =
-    (artObject || /public art|site[-\s]?specific|artwork/i.test(combined)) &&
+    (/public art|site[-\s]?specific|artwork|fine art|paintings?/i.test(combined)) &&
     (isPaidPublicCommission(combined) ||
-      /\b(закупівл|тендер|call for expressions of interest)\b/i.test(combined))
+      /\b(RFQ|RFP|EOI|закупівл|тендер|call for expressions of interest|request for)\b/i.test(combined))
 
   if (isArtistSaleEvent(combined)) return false
   if (isTalentNotBuyer(combined) && !strongBuyer && !procurement && !rfqCommission) return false
   if (procurement || rfqCommission) return true
-  if (strongBuyer && artObject) return true
-  if (hasDemandSignal(combined) && artObject && !isTalentNotBuyer(combined)) {
-    if (/купимо|замовимо|закупівл|purchase original|commission original|looking to (buy|purchase|commission)|looking to buy original/i.test(combined)) return true
+  if (strongBuyer && (artObject || /paintings?|artwork|fine art/i.test(combined))) return true
+  if (hasDemandSignal(combined) && (artObject || /paintings?|artwork|original/i.test(combined)) && !isTalentNotBuyer(combined)) {
+    if (/купимо|замовимо|закупівл|purchase|commission|looking to (buy|purchase|commission)|looking to buy/i.test(combined)) return true
   }
   return false
 }
