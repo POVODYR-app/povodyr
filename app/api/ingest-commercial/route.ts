@@ -271,7 +271,10 @@ function isKeepableCommercialItem(item: CommercialItem) {
   if (!isValidHttpUrl(item.source_url)) return false
   if (/facebook\.com|fb\.com|instagram\.com/i.test(item.source_url)) return false
   if (/akimbo\.ca/i.test(item.source_url)) return false
+  if (/booking\.com|hotels\.com|tripadvisor|agoda\.com|expedia|ohiobesthotels|decameron\.com|daysinn/i.test(item.source_url)) return false
   if (/gsa\.acgov\.org\/do-business-with-us\/contracting-opportunities\/?$/i.test(item.source_url)) return false
+  const blob = `${item.title} ${item.description} ${item.what_is_needed}`.toLowerCase()
+  if (/hotel|готел|booking|бронюван|номер|accommodation/i.test(blob) && !/purchase|commission|купити|замовити|original painting|оригінальн(і|у) картин/i.test(blob)) return false
   return isRealBuyerRequest({
     title: item.title,
     description: item.description,
@@ -555,8 +558,8 @@ async function collectFromSearchQueries(
         continue
       }
 
-      // Жорстка відсічка агрегаторів / мертвих / нерелевантних до GPT
-      if (/artworkarchive\.com\/call-for-submission|bidbanana|thebidlab\.com|civiciq\.com|\/statii\/|\/vidguky|google\.com\/goto|elsegundo\.gov|instantmarkets\.com|burnaway\.org|glenechopark\.org|opengov\.com|walnutcreekca\.gov|decameron\.com|daysinn|kyiv\.gallery|nycsca\.org|artamherstburg/i.test(result.url)) {
+      // Жорстка відсічка агрегаторів / мертвих / нерелевантних / готельних бронювань до GPT
+      if (/artworkarchive\.com\/call-for-submission|bidbanana|thebidlab\.com|civiciq\.com|\/statii\/|\/vidguky|google\.com\/goto|elsegundo\.gov|instantmarkets\.com|burnaway\.org|glenechopark\.org|opengov\.com|walnutcreekca\.gov|decameron\.com|daysinn|kyiv\.gallery|nycsca\.org|artamherstburg|booking\.com|hotels\.com|tripadvisor|agoda\.com|expedia|ohiobesthotels|kontramarka/i.test(result.url)) {
         skippedJunk++
         logs.push(`пропуск агрегатора/мертвої/нерелевантної: ${result.title}`)
         continue
