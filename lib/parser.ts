@@ -566,7 +566,7 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
 
     const low = text.toLowerCase()
     // Жорстко пропускаємо саморекламу каналу ART BOT (не можливості)
-    if (/команда\s*(арт\s*бот|art\s*bot)|підтримати\s*(канал|розвиток)|з\s*повагою,\s*команда|якщо\s*ви\s*цінуєте\s*нашу\s*роботу|банку|номер\s*картки/i.test(text)) return
+    if (/команда\s*(арт\s*бот|art\s*bot)|підтримати\s*(канал|розвиток)|з\s*повагою,\s*команда|якщо\s*ви\s*цінуєте\s*нашу\s*роботу|банку|номер\s*картки|ми зробили ще один крок|назустріч художникам/i.test(text)) return
     if (!positive.test(low)) return
     if (negative.test(low) && !/дедлайн|deadline|open call|резиденц|грант/.test(low)) return
 
