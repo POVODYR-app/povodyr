@@ -555,10 +555,10 @@ async function collectFromSearchQueries(
         continue
       }
 
-      // Жорстка відсічка агрегаторів / call-for-submission до GPT
-      if (/artworkarchive\.com\/call-for-submission|bidbanana|thebidlab\.com|civiciq\.com|\/statii\/|\/vidguky|google\.com\/goto/i.test(result.url)) {
+      // Жорстка відсічка агрегаторів / мертвих / нерелевантних до GPT
+      if (/artworkarchive\.com\/call-for-submission|bidbanana|thebidlab\.com|civiciq\.com|\/statii\/|\/vidguky|google\.com\/goto|elsegundo\.gov|instantmarkets\.com|burnaway\.org|glenechopark\.org|opengov\.com|walnutcreekca\.gov|decameron\.com|daysinn|kyiv\.gallery|nycsca\.org|artamherstburg/i.test(result.url)) {
         skippedJunk++
-        logs.push(`пропуск агрегатора/статті: ${result.title}`)
+        logs.push(`пропуск агрегатора/мертвої/нерелевантної: ${result.title}`)
         continue
       }
 
@@ -602,7 +602,7 @@ async function collectFromSearchQueries(
         const dropReason = 'empty-or-filtered'
         const pageTooThin = !pageText || pageText.length < 500
         const badDomain =
-          /bidbanana|thebidlab\.com|civiciq\.com|\/statii\/|\/vidguky|artworkarchive\.com\/call-for-submission|google\.com\/goto|kyiv\.gallery\/statii/i.test(result.url)
+          /bidbanana|thebidlab\.com|civiciq\.com|\/statii\/|\/vidguky|artworkarchive\.com\/call-for-submission|google\.com\/goto|kyiv\.gallery|elsegundo\.gov|instantmarkets|burnaway|glenechopark|opengov|walnutcreek|decameron|daysinn|nycsca|artamherstburg/i.test(result.url)
         const paid =
           !pageTooThin &&
           !badDomain &&
