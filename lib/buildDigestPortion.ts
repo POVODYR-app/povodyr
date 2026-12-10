@@ -184,6 +184,11 @@ export function filterDigestPool(opportunities: any[]): any[] {
     const item = list[i]
     if (!item) continue
     if (item.is_active === false) continue
+    // AFN ніколи не відсікаємо
+    if (isArtFineNationOpp(item)) {
+      out.push(item)
+      continue
+    }
     if (isListingTitle(item.title)) continue
     if (!isUsableOpportunityUrl(item)) continue
     if (isBannedRegionOpportunity(item)) continue
