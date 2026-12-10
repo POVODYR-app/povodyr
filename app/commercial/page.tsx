@@ -123,9 +123,13 @@ function calculateFit(opp: any, profile: any, artworks: any[]) {
     score += 6
   }
 
+  if (opp?.subtype === 'gallery' || /gallery|галер|loriginal|zatista|lartgallery|artdom/i.test(String(opp?.source_url || '') + ' ' + String(opp?.organization || ''))) {
+    reasons.unshift('Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.')
+  }
+
   return {
     score: Math.max(12, Math.min(96, score)),
-    reasons: reasons.slice(0, 4),
+    reasons: reasons.slice(0, 5),
   }
 }
 
