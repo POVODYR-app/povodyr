@@ -393,14 +393,14 @@ export default function NotificationsModal({
                     </p>
                   )}
 
-                  <div style={{ margin: '12px 0 8px 0' }}>
+                                    <div style={{ margin: '12px 0 8px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <button
                       onClick={() => handleGenerateApplication(item)}
                       disabled={isGenerating}
                       style={{
                         width: '100%',
                         padding: '8px 12px',
-                        backgroundColor: '#2563eb',
+                        backgroundColor: '#10b981',
                         color: '#fff',
                         border: 'none',
                         borderRadius: '8px',
@@ -410,8 +410,30 @@ export default function NotificationsModal({
                         opacity: isGenerating ? 0.7 : 1,
                       }}
                     >
-                      {isGenerating ? '⏳ Генерую пакет документів...' : '✨ Згенерувати пакет документів'}
+                      {isGenerating ? '⏳ Генерую пакет документів...' : '📄 Згенерувати пакет документів'}
                     </button>
+                    {targetUrl ? (
+                      <a
+                        href={targetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'block',
+                          width: '100%',
+                          padding: '8px 12px',
+                          backgroundColor: '#2563eb',
+                          color: '#fff',
+                          textDecoration: 'none',
+                          borderRadius: '8px',
+                          fontSize: '13px',
+                          fontWeight: '600',
+                          textAlign: 'center',
+                          boxSizing: 'border-box',
+                        }}
+                      >
+                        🔗 Перейти до першоджерела
+                      </a>
+                    ) : null}
                   </div>
 
                   {currentResult && (
@@ -531,15 +553,8 @@ export default function NotificationsModal({
                     </div>
                   )}
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#64748b', marginTop: '10px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#64748b', marginTop: '10px' }}>
                     <span>{formatDate(item.created_at)}</span>
-                    {targetUrl ? (
-                      <a href={targetUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#3b82f6', textDecoration: 'none', fontWeight: '500' }}>
-                        Перейти →
-                      </a>
-                    ) : (
-                      <span style={{ color: '#64748b' }}>Немає посилання</span>
-                    )}
                   </div>
                 </div>
               );
