@@ -219,7 +219,8 @@ export default function DashboardPage() {
   const [userArtworks, setUserArtworks] = useState<any[]>([])
   const [billingProfile, setBillingProfile] = useState<any>(null)
   const [authCreatedAt, setAuthCreatedAt] = useState<string | null>(null)
-
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
+  
   // Artist Statement modal states
   const [showStatementModal, setShowStatementModal] = useState(false)
   const [statementLang, setStatementLang] = useState<'uk' | 'en'>('uk')
