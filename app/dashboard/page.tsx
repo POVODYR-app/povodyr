@@ -677,7 +677,8 @@ const hasAfn = visibleOpps.some((item) =>
             marginBottom: 12,
           }}
         >
-          💰 ЗНАЙШОВ КОМУ ПРОДАТИ
+          💰 ЗНАЙШОВ КОМУ ПРОДАТИ<br />
+          <span style={{ fontSize: 12, fontWeight: 500 }}>(допрацьовуємо цей блок)</span>
         </button>
 
         <button
