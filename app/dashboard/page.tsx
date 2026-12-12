@@ -618,7 +618,32 @@ const hasAfn = visibleOpps.some((item) =>
             {dailyCount} нових можливостей сьогодні · {monthlyMatchedCount} за місяць
           </div>
         </div>
-
+        <div style={{ marginBottom: 16, backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 16, padding: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+            <span style={{ fontSize: 18 }}>👤</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.5 }}>ЗАПАМ'ЯТАВ ПРО ВАС</span>
+          </div>
+          <div style={{ fontSize: 12, color: '#64748b', marginBottom: 12 }}>Ваш профіль · стиль · техніка · теми · цілі</div>
+          <button
+            onClick={() => window.location.href = '/profile'}
+            style={{
+              width: '100%',
+              backgroundColor: '#0f172a',
+              color: '#fff',
+              border: '1px solid #334155',
+              borderRadius: 12,
+              padding: '14px',
+              fontSize: 15,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            ✏️ ОНОВИТИ ІНФОРМАЦІЮ ПРО СЕБЕ
+          </button>
+          <div style={{ fontSize: 12, color: '#64748b', marginTop: 10, textAlign: 'center' }}>
+            Чим більше POVODYR знає про вас, тим точніше він шукає саме для Вас можливості.
+          </div>
+        </div>
         <button
           onClick={() => setIsModalOpen(true)}
           style={{
