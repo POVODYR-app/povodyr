@@ -938,7 +938,7 @@ const hasAfn = visibleOpps.some((item) =>
               textAlign: 'center',
             }}
           >
-            ✏️ ДОДАЙТЕ ПРО СЕБЕ
+            ✏️ ОНОВИТИ ІНФОРМАЦІЮ ПРО СЕБЕ
           </button>
           <div style={{ marginTop: 6, fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
             Чим більше POVODYR знає про вас, тим точніше він шукає.
