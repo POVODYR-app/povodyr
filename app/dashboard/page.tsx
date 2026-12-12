@@ -220,6 +220,14 @@ export default function DashboardPage() {
   const [billingProfile, setBillingProfile] = useState<any>(null)
   const [authCreatedAt, setAuthCreatedAt] = useState<string | null>(null)
 
+  // Artist Statement modal states
+  const [showStatementModal, setShowStatementModal] = useState(false)
+  const [statementLang, setStatementLang] = useState<'uk' | 'en'>('uk')
+  const [statementTone, setStatementTone] = useState<'neutral' | 'professional' | 'emotional' | 'short'>('neutral')
+  const [statementAdditional, setStatementAdditional] = useState('')
+  const [generatedStatement, setGeneratedStatement] = useState('')
+  const [statementLoading, setStatementLoading] = useState(false)
+
   useEffect(() => {
     let isMounted = true
 
@@ -490,10 +498,11 @@ const hasAfn = visibleOpps.some((item) =>
                 created_at: afn.created_at || new Date().toISOString(),
                 deadline: afn.deadline || undefined,
                 link_url: afn.source_url || afn.link || afn.link_url || afn.url || undefined,
-                country: afn.country || 'Україна',
+                country: afn.country || '',
                 eligible_countries: afn.eligible_countries || [],
                 matchScore: 99,
-                matchReasons: ['Гарантоване джерело для України: Art Fine Nation'],
+                matchReasons: ['Завжди доступний open call Art Fine Nation'],
+                recommendedAction: 'Переглянути',
               }
               visibleOpps.unshift(mapped)
             }
@@ -520,429 +529,204 @@ const hasAfn = visibleOpps.some((item) =>
     }
 
     loadDashboardData()
-    return () => {
-      isMounted = false
-    }
+    return () => { isMounted = false }
   }, [])
 
-  const buildProfileSnapshot = () => {
-    const works = Array.isArray(userArtworks) ? userArtworks.slice(0, 8) : []
-    return {
-      full_name: userName || '',
-      artworks: works.map((art: any) => ({
-        title: art.title || '',
-        styles: art.styles || [],
-        techniques_list: art.techniques_list || art.techniques || [],
-        materials: art.materials || [],
-        themes: art.themes || [],
-        work_types: art.work_types || [],
-        format_size: art.format_size || art.size_category || '',
-      })),
-    }
-  }
+  const reason = accessReason({
+    billing_exempt: billingProfile?.billing_exempt,
+    subscription_status: billingProfile?.subscription_status,
+    subscription_end: billingProfile?.subscription_end,
+    created_at: authCreatedAt,
+  })
+  const subscribeUrl = process.env.NEXT_PUBLIC_SUBSCRIBE_URL || 'https://secure.wayforpay.com/sub/povodyr.com'
 
-  const handleGenerateProposal = async (opp: any) => {
-    const localReason = accessReason({ ...(billingProfile || {}), created_at: authCreatedAt })
-    const localSubscribe = process.env.NEXT_PUBLIC_SUBSCRIBE_URL || 'https://secure.wayforpay.com/sub/povodyr.com'
-    if (localReason === 'locked') {
-      alert('ГЕНЕРАЦІЯ ПАКЕТУ ДОКУМЕНТІВ ДОСТУПНА НА ЩОМІСЯЧНІЙ ПІДПИСЦІ')
-      window.location.href = localSubscribe
-      return
-    }
-    if (localReason === 'trial') {
-      const used = window.localStorage.getItem('povodyr_trial_generate') === '1'
-      if (used) {
-        alert('У ПРОБНОМУ ПЕРІОДІ ГЕНЕРАЦІЯ ДОСТУПНА ОДИН РАЗ. ДАЛІ — НА ЩОМІСЯЧНІЙ ПІДПИСЦІ')
-        window.location.href = localSubscribe
-        return
-      }
-      window.localStorage.setItem('povodyr_trial_generate', '1')
-    }
-    setGeneratingProposalId(opp.id)
+  const handleGenerateProposal = async (comm: any) => {
+    if (!userObj?.id) return
+    setGeneratingProposalId(comm.id)
     try {
+      const matched = matchArtworksToRequest(userArtworks, comm)
+      const matchedLine = formatMatchedWorksLine(matched)
       const res = await fetch('/api/generate-application', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          opportunityId: opp.id,
-          opportunityTitle: opp.title,
-          opportunityDescription: `${opp.description} ${opp.what_is_needed ? 'Що потрібно: ' + opp.what_is_needed : ''}`,
-          matchReasons: opp.matchReasons || [],
-          userId: userObj?.id,
-          profileSnapshot: buildProfileSnapshot(),
-          contactPerson: opp.contact_person,
-          organization: opp.organization,
-          isCommercial: !!opp.budget || !!opp.organization,
+          opportunityId: comm.id,
+          opportunityTitle: comm.title,
+          opportunityDescription: [comm.description, comm.what_is_needed].filter(Boolean).join('\n\n'),
+          matchReasons: comm.matchReasons || [],
+          userId: userObj.id,
+          isCommercial: true,
+          matchedWorksLine: matchedLine,
         }),
       })
       const data = await res.json()
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || `Помилка сервера: ${res.status}`)
+      if (data.text) {
+        setProposalModalData({
+          title: comm.title,
+          text: data.text,
+          contactPerson: comm.contact_person,
+          organization: comm.organization,
+        })
+      } else {
+        alert(data.error || 'Не вдалося згенерувати пропозицію')
       }
-      setProposalModalData({
-        title: `Пакет документів / пропозиція для: ${opp.title}`,
-        text: data.text,
-        contactPerson: opp.contact_person,
-        organization: opp.organization,
-      })
-    } catch (err: any) {
-      console.error('Помилка генерації:', err)
-      alert(`Не вдалося згенерувати: ${err.message || 'Невідома помилка'}`)
+    } catch (e) {
+      alert('Помилка мережі')
     } finally {
       setGeneratingProposalId(null)
     }
   }
 
-  const handleGenerateMatchingWorks = async (reqItem: any, matchedWorks: MatchedArtwork[]) => {
-    setGeneratingMatchingWorksId(reqItem.id)
+  const handleSendFeedback = async (feedback: string) => {
+    if (!userObj?.id || !proposalModalData) return
     try {
-      const selectedLine = formatMatchedWorksLine(matchedWorks)
-      const descParts = [
-        reqItem.description || '',
-        reqItem.what_is_needed ? `Вимоги: ${reqItem.what_is_needed}` : '',
-        selectedLine ? `Рекомендовані твори (лише ці title з портфоліо, інші не вигадуй): ${selectedLine}` : '',
-      ].filter(Boolean)
-
-      const res = await fetch('/api/generate-application', {
+      await fetch('/api/send-feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          opportunityId: reqItem.id,
-          opportunityTitle: `Добір робіт під запит: ${reqItem.title}`,
-          opportunityDescription: descParts.join(' '),
-          matchReasons: matchedWorks.length
-            ? matchedWorks.map((w) => `«${w.title}»: ${w.reasons.join(', ')}`)
-            : (reqItem.matchReasons || []),
-          userId: userObj?.id,
-          profileSnapshot: buildProfileSnapshot(),
-          contactPerson: reqItem.contact_person,
-          organization: reqItem.organization,
-          isCommercial: true,
+          userId: userObj.id,
+          feedback,
+          title: proposalModalData.title,
+          text: proposalModalData.text,
         }),
       })
-      const data = await res.json()
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || `Помилка сервера: ${res.status}`)
-      }
-      setProposalModalData({
-        title: `Презентація робіт для: ${reqItem.title}`,
-        text: data.text,
-        contactPerson: reqItem.contact_person,
-        organization: reqItem.organization,
-      })
-    } catch (err: any) {
-      console.error('Помилка генерації презентації:', err)
-      alert(`Не вдалося згенерувати презентацію: ${err.message || 'Невідома помилка'}`)
-    } finally {
-      setGeneratingMatchingWorksId(null)
+      alert('Дякуємо за відгук!')
+    } catch {
+      alert('Не вдалося надіслати відгук')
     }
   }
 
-  const handleSendFeedback = async (type: string) => {
-    if (!userObj?.id || !proposalModalData) return
-    try {
-      const { error } = await supabase.from('feedback').insert({
-        user_id: userObj.id,
-        comment: type,
-        feedback_text: type,
-        created_at: new Date().toISOString(),
-      })
-      if (error) throw error
-      alert('Дякую! Ваш відгук збережено. POVODYR стане точнішим.')
-    } catch (err) {
-      console.error('Помилка збереження feedback:', err)
-      alert('Не вдалося зберегти відгук')
-    }
+  const getDeadlineDetails = (deadline?: string) => {
+    if (!deadline) return { indicator: '⚪', label: 'не вказано' }
+    const d = new Date(deadline)
+    if (Number.isNaN(d.getTime())) return { indicator: '⚪', label: 'не вказано' }
+    const diff = d.getTime() - Date.now()
+    const days = Math.ceil(diff / 86400000)
+    if (days < 0) return { indicator: '🔴', label: 'прострочено' }
+    if (days <= 3) return { indicator: '🟠', label: `${days} дн.` }
+    if (days <= 7) return { indicator: '🟡', label: `${days} дн.` }
+    return { indicator: '🟢', label: `${days} дн.` }
   }
-
-  const getDeadlineDetails = (deadlineStr?: string, title?: string) => {
-    if (title && /art fine nation|artfinenation/i.test(title)) {
-      return { indicator: '🟢', label: 'Довгострокова можливість' }
-    }
-    if (!deadlineStr) return { indicator: '🟢', label: 'Довгострокова можливість' }
-    const deadlineDate = new Date(deadlineStr)
-    const today = new Date()
-    const diffDays = Math.ceil((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-    if (diffDays <= 7 && diffDays >= 0) {
-      return { indicator: '🔴', label: `Дедлайн через ${diffDays} дн. (до 7 днів)` }
-    } else if (diffDays > 7 && diffDays <= 30) {
-      return { indicator: '🟡', label: `Дедлайн через ${diffDays} дн. (8–30 днів)` }
-    } else if (diffDays > 30 && diffDays <= 90) {
-      return { indicator: '🔵', label: `Дедлайн через ${diffDays} дн. (31–90 днів)` }
-    } else if (diffDays < 0) {
-      return { indicator: '⚪', label: 'Термін подачі вийшов' }
-    }
-    return { indicator: '🟢', label: `Дедлайн через ${diffDays} дн. (довгострокова)` }
-  }
-
-  const accessProfile = { ...(billingProfile || {}), created_at: authCreatedAt }
-  const reason = billingProfile || authCreatedAt ? accessReason(accessProfile) : null
-  const trialEnd = trialEndsAt(accessProfile)
-  const trialDaysLeft = trialEnd
-    ? Math.max(0, Math.ceil((trialEnd.getTime() - Date.now()) / 86400000))
-    : 0
-  const subscribeUrl = process.env.NEXT_PUBLIC_SUBSCRIBE_URL || 'https://secure.wayforpay.com/sub/povodyr.com'
-  const feeNote = 'До суми тарифу WayForPay додає комісію 1% за проведення платежу — як банк. Її сплачує той, хто оплачує.'
-  const subscriptionDaysLeft = accessProfile.subscription_end
-    ? Math.ceil((new Date(accessProfile.subscription_end).getTime() - Date.now()) / 86400000)
-    : null
 
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        backgroundColor: '#0f172a',
-        color: 'white',
-        padding: '20px 16px',
-        fontFamily: 'sans-serif',
-      }}
-    >
-      <div style={{ maxWidth: 420, margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0 }}>
-            Вітаю{userName ? `, ${userName}` : ''}!
-          </h1>
+    <div style={{ minHeight: '100dvh', backgroundColor: '#0f172a', color: '#f8fafc', padding: '16px 12px 40px' }}>
+      <div style={{ maxWidth: 480, margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: 20 }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, margin: '0 0 4px 0' }}>Вітаю, {userName || 'митцю'}!</h1>
+          <div style={{ fontSize: 13, color: '#94a3b8' }}>
+            {dailyCount} нових можливостей сьогодні · {monthlyMatchedCount} за місяць
+          </div>
+        </div>
+
+        <button
+          onClick={() => setIsModalOpen(true)}
+          style={{
+            width: '100%',
+            backgroundColor: '#2563eb',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 14,
+            padding: '16px',
+            fontSize: 16,
+            fontWeight: 700,
+            cursor: 'pointer',
+            marginBottom: 12,
+          }}
+        >
+          🧭 ЗНАЙШОВ ДЛЯ ВАС КУДИ ПОДАТИ ({modalOpportunities.length})
+        </button>
+
+        <button
+          onClick={() => setIsCommercialModalOpen(true)}
+          style={{
+            width: '100%',
+            backgroundColor: '#059669',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 14,
+            padding: '16px',
+            fontSize: 16,
+            fontWeight: 700,
+            cursor: 'pointer',
+            marginBottom: 12,
+          }}
+        >
+          💰 ЗНАЙШОВ КОМУ ПРОДАТИ
+        </button>
+
+        <button
+          onClick={() => {
+            if (reason === 'locked') {
+              alert('Генерація Artist Statement доступна з активною підпискою або під час пробного періоду.')
+              window.open(subscribeUrl, '_blank')
+              return
+            }
+            setShowStatementModal(true)
+            setGeneratedStatement('')
+          }}
+          style={{
+            width: '100%',
+            backgroundColor: '#8b5cf6',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 14,
+            padding: '16px',
+            fontSize: 16,
+            fontWeight: 700,
+            cursor: 'pointer',
+            marginBottom: 16,
+          }}
+        >
+          ✨ Згенерувати Artist Statement
+        </button>
+
+        <div style={{ marginBottom: 16, backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 16, overflow: 'hidden' }}>
           <button
-            onClick={() => setIsDeadlineModalOpen(true)}
+            onClick={() => setIsGuideOpen(!isGuideOpen)}
             style={{
-              appearance: 'none',
-              WebkitAppearance: 'none',
+              width: '100%',
               backgroundColor: '#1e293b',
-              background: '#1e293b',
-              border: '1px solid #334155',
-              borderRadius: 12,
-              padding: '8px 12px',
+              border: 'none',
+              padding: '14px 16px',
+              color: '#f8fafc',
+              fontSize: '15px',
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'flex',
+              justifyContent: 'space-between',
               alignItems: 'center',
-              gap: '6px',
-              color: '#ffffff',
-              fontSize: '13px',
-              fontWeight: 600,
-              WebkitTextFillColor: '#ffffff',
-              lineHeight: 1.2,
             }}
           >
-            <span>🔔</span>
-            <span style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
-              {upcomingDeadlinesCount} DEADLINE
-            </span>
-            <span style={{ display: 'flex', gap: 2, fontSize: '12px' }}>
-              {Array.from(new Set(
-                applicationItems.map((item: any) => getDeadlineDetails(item.opportunity?.deadline).indicator)
-              )).join('')}
-            </span>
+            <span>📖 Як користуватися POVODYR</span>
+            <span style={{ fontSize: '14px', color: '#38bdf8' }}>{isGuideOpen ? '▲' : '▼'}</span>
           </button>
-        </div>
-
-        {typeof window !== 'undefined' && window.location.search.indexOf('payment=success') !== -1 ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: '#052e16', border: '1px solid #16a34a', color: '#86efac', fontSize: 13 }}>
-            Підписку активовано.
-          </div>
-        ) : null}
-        {typeof window !== 'undefined' && window.location.search.indexOf('payment=failed') !== -1 ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: '#450a0a', border: '1px solid #dc2626', color: '#fecaca', fontSize: 13 }}>
-            Оплата не пройшла. Спробуйте іншу картку. Комісія платформи 1%.
-          </div>
-        ) : null}
-
-        {reason === 'trial' ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: '#1e293b', border: '1px solid #334155', fontSize: 13, color: '#e2e8f0' }}>
-            <div>Пробний період ще {trialDaysLeft} днів. Далі — від 135 грн/міс (плюс комісія платформи 1%).</div>
-            <div style={{ marginTop: 8, color: '#94a3b8' }}>{feeNote}</div>
-            <a href={subscribeUrl} style={{ display: 'inline-block', marginTop: 10, backgroundColor: '#2563eb', color: '#fff', textDecoration: 'none', borderRadius: 8, padding: '8px 12px', fontWeight: 600 }}>
-              Оформити підписку
-            </a>
-          </div>
-        ) : null}
-
-        {reason === 'locked' ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: '#1e293b', border: '1px solid #f59e0b', fontSize: 13, color: '#e2e8f0' }}>
-            <div>Пробний період завершено. Повний пошук, «Відібрав для вас» і генерація листів — за підпискою від 135 грн/міс.</div>
-            <div style={{ marginTop: 8, color: '#94a3b8' }}>{feeNote}</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
-              <a href={subscribeUrl} style={{ backgroundColor: '#2563eb', color: '#fff', textDecoration: 'none', borderRadius: 8, padding: '8px 12px', textAlign: 'center', fontWeight: 600 }}>149 грн / 1 місяць</a>
-              <a href={subscribeUrl} style={{ backgroundColor: '#1d4ed8', color: '#fff', textDecoration: 'none', borderRadius: 8, padding: '8px 12px', textAlign: 'center', fontWeight: 600 }}>849 грн / 6 місяців</a>
-              <a href={subscribeUrl} style={{ backgroundColor: '#1e40af', color: '#fff', textDecoration: 'none', borderRadius: 8, padding: '8px 12px', textAlign: 'center', fontWeight: 600 }}>1 620 грн / 1 рік</a>
+          {isGuideOpen && (
+            <div style={{ padding: '0 16px 16px 16px', fontSize: 14, color: '#e2e8f0', lineHeight: 1.55 }}>
+              <p><strong>1. Заповніть профіль</strong><br />Натисніть «Оновити інформацію про себе». Додайте ім’я, біографію, рівень, техніки, країни пошуку та роботи.<br />Чим точніше профіль — тим кращі ваші персональні підбірки.</p>
+              <p><strong>2. Згенеруйте еталонний Artist Statement</strong><br />У профілі є кнопка «Згенерувати Artist Statement». Вона створює професійний текст про вашу практику українською або англійською. Його можна використати в заявках і на сайтах.</p>
+              <p><strong>3. Дивіться можливості</strong><br />На головному екрані кнопка «Знайшов для вас куди подати» відкриває список конкурсів, виставок, грантів і резиденцій під ваш профіль.</p>
+              <p><strong>4. Працюйте з можливістю</strong><br />У картці можна згенерувати пакет документів, перейти на першоджерело, зберегти в закладки або додати до своїх заявок.</p>
+              <p><strong>5. Комерційні запити</strong><br />Кнопка «Знайшов кому продати» показує запити покупців, галерей, готелів і дизайнерів. Підготовка пропозиції доступна з підпискою.</p>
+              <p><strong>6. Сповіщення</strong><br />Підключіть Телеграм, щоб отримувати сповіщення про нові добірки і нічого не пропустити.</p>
+              <p><strong>7. Відстежуйте заявки</strong><br />У блоці «Відстежую ваші заявки» можна бачити статуси та дедлайни.</p>
+              <a
+                href="mailto:artfinenation@gmail.com"
+                style={{
+                  display: 'inline-block',
+                  marginTop: 8,
+                  backgroundColor: '#2563eb',
+                  color: '#fff',
+                  textDecoration: 'none',
+                  borderRadius: 8,
+                  padding: '10px 16px',
+                  fontSize: 13,
+                  fontWeight: 600,
+                }}
+              >
+                НАПИСАТИ У ПІДТРИМКУ
+              </a>
             </div>
-          </div>
-        ) : null}
-
-        {reason === 'paid' && subscriptionDaysLeft === 7 ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: '#052e16', border: '1px solid #16a34a', fontSize: 13, color: '#dcfce7' }}>
-            🧭 POVODYR ще 7 днів працює для тебе. Не забудь продовжити підписку, щоб він і далі шукав твої можливості.
-            <a href={subscribeUrl} style={{ display: 'inline-block', marginTop: 10, backgroundColor: '#16a34a', color: '#fff', textDecoration: 'none', borderRadius: 8, padding: '8px 12px', fontWeight: 700 }}>Продовжити роботу POVODYR</a>
-          </div>
-        ) : null}
-        {reason === 'paid' && subscriptionDaysLeft === 3 ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: '#422006', border: '1px solid #f59e0b', fontSize: 13, color: '#fde68a' }}>
-            🧭 POVODYR працюватиме для тебе ще 3 дні. Потім його пошук зупиниться. Продовжимо?
-            <a href={subscribeUrl} style={{ display: 'inline-block', marginTop: 10, backgroundColor: '#2563eb', color: '#fff', textDecoration: 'none', borderRadius: 8, padding: '8px 12px', fontWeight: 700 }}>Продовжити роботу POVODYR</a>
-          </div>
-        ) : null}
-        {reason === 'paid' && subscriptionDaysLeft === 1 ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: '#450a0a', border: '1px solid #dc2626', fontSize: 13, color: '#fecaca' }}>
-            🧭 Завтра POVODYR завершить свою роботу для тебе. Якщо хочеш, щоб він і далі шукав, відбирав і нагадував — час продовжити підписку.
-            <a href={subscribeUrl} style={{ display: 'inline-block', marginTop: 10, backgroundColor: '#2563eb', color: '#fff', textDecoration: 'none', borderRadius: 8, padding: '8px 12px', fontWeight: 700 }}>Продовжити роботу POVODYR</a>
-          </div>
-        ) : null}
-        {reason === 'grace' ? (
-  <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: '#422006', border: '1px solid #f59e0b', fontSize: 13, color: '#fde68a' }}>
-    Не вдалося продовжити підписку. Є 2 дні, щоб оновити картку.
-    <div style={{ marginTop: 8 }}>{feeNote}</div>
-    <a href={subscribeUrl} style={{ display: 'inline-block', marginTop: 10, backgroundColor: '#2563eb', color: '#fff', textDecoration: 'none', borderRadius: 8, padding: '8px 12px', fontWeight: 600 }}>
-      Оновити підписку
-    </a>
-  </div>
-) : null}
-
-        {userObj && <TelegramConnect user={userObj} />}
-        <details style={{ marginBottom: 20, backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 16, padding: 16 }}>
-          <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 700, color: '#ffffff' }}>
-            Відкривати POVODYR з робочого столу телефону
-          </summary>
-          <div style={{ marginTop: 12, fontSize: 13, color: '#cbd5e1', lineHeight: 1.5 }}>
-            <p style={{ margin: '0 0 10px 0' }}>
-              Додайте ярлик на головний екран — і POVODYR відкриватиметься як звичайний додаток.
-            </p>
-            <p style={{ margin: '0 0 6px 0', fontWeight: 700, color: '#ffffff' }}>iPhone</p>
-            <p style={{ margin: '0 0 10px 0' }}>
-              Відкрийте сайт у Safari → натисніть «Поділитися» (квадрат зі стрілкою внизу) → «На екран «Домів»» → Додати.
-            </p>
-            <p style={{ margin: '0 0 6px 0', fontWeight: 700, color: '#ffffff' }}>Android</p>
-            <p style={{ margin: 0 }}>
-              Відкрийте сайт у Chrome → три крапки вгорі праворуч → «Додати на головний екран» → Додати.
-            </p>
-          </div>
-        </details>
-        <FollowUpAlerts savedItems={savedItemsForAlerts} />
-
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ marginBottom: 4, fontSize: '14px', fontWeight: 600, color: '#38bdf8' }}>
-            🧭 ЗНАЙШОВ ДЛЯ ВАС
-          </div>
-          <div style={{ marginBottom: 8, fontSize: '12px', color: '#94a3b8' }}>
-            Конкурси · виставки · гранти · резиденції
-          </div>
-          <button
-            onClick={() => setIsModalOpen(true)}
-            style={{
-              width: '100%',
-              backgroundColor: '#2563eb',
-              color: 'white',
-              border: 'none',
-              borderRadius: 16,
-              padding: 16,
-              fontSize: 16,
-              fontWeight: 600,
-              cursor: 'pointer',
-              textAlign: 'center',
-            }}
-          >
-            📂 ЗНАЙШОВ ДЛЯ ВАС КУДИ ПОДАТИ
-          </button>
-          <div style={{ marginTop: 6, fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
-            Добірка за останні 3 дні
-          </div>
-        </div>
-
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ marginBottom: 4, fontSize: '14px', fontWeight: 600, color: '#34d399' }}>
-            🖼️ ЗНАЙШОВ, ХТО ШУКАЄ
-          </div>
-          <div style={{ marginBottom: 8, fontSize: '12px', color: '#94a3b8' }}>
-            Покупці · дизайнери · галереї · готелі · ресторани · колекціонери
-          </div>
-          <button
-            onClick={() => {
-              if (reason === 'trial' || reason === 'locked') {
-                alert('ПЕРЕГЛЯД КОМЕРЦІЙНИХ ЗАПИТІВ ДОСТУПНИЙ НА ЩОМІСЯЧНІЙ ПІДПИСЦІ')
-                window.location.href = subscribeUrl
-                return
-              }
-              window.location.href = '/commercial'
-            }}
-            style={{
-              width: '100%',
-              backgroundColor: '#059669',
-              color: 'white',
-              border: 'none',
-              borderRadius: 16,
-              padding: 16,
-              fontSize: 16,
-              fontWeight: 600,
-              cursor: 'pointer',
-              textAlign: 'center',
-            }}
-          >
-            💰 ЗНАЙШОВ КОМУ ПРОДАТИ 💰
-          </button>
-          <div style={{ marginTop: 6, fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
-            Бренди · дизайнери · простори · культурні та комерційні проєкти
-            <div style={{ marginTop: 6, fontSize: 11, fontWeight: 700, color: '#fbbf24' }}>
-              БЕТА — ТЕСТУЄМО І ДОПРАЦЬОВУЄМО
-            </div>
-            {(reason === 'trial' || reason === 'locked') ? (
-              <div style={{ marginTop: 8, fontSize: 11, fontWeight: 800, color: '#fbbf24', textAlign: 'center', letterSpacing: 0.3 }}>
-                ЦЕЙ БЛОК ДОСТУПНИЙ НА ЩОМІСЯЧНІЙ ПІДПИСЦІ
-              </div>
-            ) : null}
-          </div>
-        </div>
-
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ marginBottom: 4, fontSize: '14px', fontWeight: 600, color: '#38bdf8' }}>
-            📋 ВІДСТЕЖУЮ ВАШІ ЗАЯВКИ
-          </div>
-          <div style={{ marginBottom: 8, fontSize: '12px', color: '#94a3b8' }}>
-            Статус · дедлайн · результат
-          </div>
-          <button
-            onClick={() => setIsApplicationsModalOpen(true)}
-            style={{
-              width: '100%',
-              backgroundColor: '#1e293b',
-              color: 'white',
-              border: '1px solid #334155',
-              borderRadius: 16,
-              padding: 16,
-              fontSize: 16,
-              fontWeight: 600,
-              cursor: 'pointer',
-              textAlign: 'center',
-            }}
-          >
-            📋 ВАШІ ЗАЯВКИ ТА РЕЗУЛЬТАТИ ({applicationItems.length})
-          </button>
-        </div>
-
-        <div style={{ marginBottom: 24 }}>
-          <div style={{ marginBottom: 4, fontSize: '14px', fontWeight: 600, color: '#94a3b8' }}>
-            👤 ЗАПАМ'ЯТАВ ПРО ВАС
-          </div>
-          <div style={{ marginBottom: 8, fontSize: '12px', color: '#94a3b8' }}>
-            Ваш профіль · стиль · техніка · теми · цілі
-          </div>
-          <button
-            onClick={() => { window.location.href = '/profile' }}
-            style={{
-              width: '100%',
-              backgroundColor: '#1e293b',
-              color: 'white',
-              border: '1px solid #334155',
-              borderRadius: 16,
-              padding: 16,
-              fontSize: 16,
-              fontWeight: 600,
-              cursor: 'pointer',
-              textAlign: 'center',
-            }}
-          >
-            ✏️ ОНОВИТИ ІНФОРМАЦІЮ ПРО СЕБЕ
-          </button>
-          <div style={{ marginTop: 6, fontSize: '12px', color: '#94a3b8', textAlign: 'center' }}>
-            Чим більше POVODYR знає про вас, тим точніше він шукає.
-          </div>
+          )}
         </div>
 
         <div style={{ textAlign: 'center', marginTop: 32, borderTop: '1px solid #1e293b', paddingTop: 24 }}>
@@ -1295,6 +1079,66 @@ const hasAfn = visibleOpps.some((item) =>
               >
                 Закрити вікно
               </button>
+            </div>
+          </div>
+        )}
+
+        {showStatementModal && (
+          <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: 16 }}>
+            <div style={{ backgroundColor: '#1e293b', borderRadius: 12, padding: 20, maxWidth: 600, width: '100%', maxHeight: '90vh', overflow: 'auto' }}>
+              <h3 style={{ margin: '0 0 16px 0', color: '#ffffff' }}>Генерація Artist Statement</h3>
+              <div style={{ marginBottom: 12 }}>
+                <label style={{ display: 'block', marginBottom: 4, fontSize: 13 }}>Мова:</label>
+                <select value={statementLang} onChange={e => setStatementLang(e.target.value as any)} style={{ width: '100%', padding: 8, borderRadius: 6, backgroundColor: '#0f172a', color: '#fff', border: '1px solid #334155' }}>
+                  <option value="uk">Українська</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+              <div style={{ marginBottom: 12 }}>
+                <label style={{ display: 'block', marginBottom: 4, fontSize: 13 }}>Тон:</label>
+                <select value={statementTone} onChange={e => setStatementTone(e.target.value as any)} style={{ width: '100%', padding: 8, borderRadius: 6, backgroundColor: '#0f172a', color: '#fff', border: '1px solid #334155' }}>
+                  <option value="neutral">Нейтральний</option>
+                  <option value="professional">Професійний</option>
+                  <option value="emotional">Емоційний</option>
+                  <option value="short">Короткий</option>
+                </select>
+              </div>
+              <div style={{ marginBottom: 12 }}>
+                <label style={{ display: 'block', marginBottom: 4, fontSize: 13 }}>Додатковий опис практики (опціонально, до 500 символів):</label>
+                <textarea value={statementAdditional} onChange={e => setStatementAdditional(e.target.value.slice(0, 500))} maxLength={500} rows={4} style={{ width: '100%', padding: 8, borderRadius: 6, backgroundColor: '#0f172a', color: '#fff', border: '1px solid #334155' }} placeholder="Коротко про вашу практику, поточну серію, процес..." />
+                <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>{statementAdditional.length}/500</div>
+              </div>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                <button disabled={statementLoading} onClick={async () => {
+                  if (!userObj?.id) return
+                  setStatementLoading(true)
+                  try {
+                    const res = await fetch('/api/generate-artist-statement', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ userId: userObj.id, language: statementLang, tone: statementTone, additionalText: statementAdditional })
+                    })
+                    const data = await res.json()
+                    if (data.success) setGeneratedStatement(data.text)
+                    else alert(data.error || 'Помилка генерації')
+                  } catch (e) { alert('Помилка мережі') }
+                  setStatementLoading(false)
+                }} style={{ backgroundColor: '#16a34a', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, cursor: 'pointer', fontWeight: 600 }}>
+                  {statementLoading ? 'Генерую...' : 'Згенерувати'}
+                </button>
+                <button onClick={() => setShowStatementModal(false)} style={{ backgroundColor: '#334155', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, cursor: 'pointer' }}>Закрити</button>
+              </div>
+              {generatedStatement && (
+                <div>
+                  <pre style={{ whiteSpace: 'pre-wrap', backgroundColor: '#0f172a', padding: 12, borderRadius: 8, fontSize: 14, color: '#e2e8f0' }}>{generatedStatement}</pre>
+                  <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+                    <button onClick={() => navigator.clipboard.writeText(generatedStatement)} style={{ backgroundColor: '#334155', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: 6, cursor: 'pointer' }}>Копіювати</button>
+                    <button onClick={() => { const subject = encodeURIComponent('Artist Statement'); const body = encodeURIComponent(generatedStatement); window.open(`mailto:?subject=${subject}&body=${body}`) }} style={{ backgroundColor: '#334155', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: 6, cursor: 'pointer' }}>Надіслати на пошту</button>
+                    <button onClick={async () => { if (!userObj?.id) return; const { error } = await supabase.from('profiles').update({ artist_statement: generatedStatement }).eq('id', userObj.id); if (!error) { alert('Збережено в профіль') } else alert(error.message) }} style={{ backgroundColor: '#16a34a', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: 6, cursor: 'pointer' }}>Зберегти в профіль</button>
+                    <button onClick={() => setGeneratedStatement('')} style={{ backgroundColor: '#334155', color: '#fff', border: 'none', padding: '8px 12px', borderRadius: 6, cursor: 'pointer' }}>Згенерувати заново</button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
