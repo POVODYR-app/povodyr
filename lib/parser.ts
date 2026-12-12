@@ -221,7 +221,7 @@ function isOpportunityValid(
   if (BANNED_REGION_RE.test(banBlob)) return false
     if (/t\.me\//i.test(String(link || '')) && !isAllowedTelegramSource(String(link || ''))) return false
   if (DEAD_URL_RE.test(String(link || ''))) return false
-  if (/instagram\.com|facebook\.com\/p\//i.test(String(link || ''))) return false
+  if (/instagram\.com|facebook\.com/i.test(String(link || ''))) return false
   if (looksLikeListing(title, String(link || ''))) return false
 
   const titleLower = title.toLowerCase()
@@ -566,7 +566,7 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
 
     const low = text.toLowerCase()
     // Жорстко пропускаємо саморекламу каналу ART BOT (не можливості)
-    if (/команда\s*(арт\s*бот|art\s*bot)|підтримати\s*(канал|розвиток)|з\s*повагою,\s*команда|якщо\s*ви\s*цінуєте\s*нашу\s*роботу|банку|номер\s*картки|ми зробили ще один крок|назустріч художникам/i.test(text)) return
+    if (/команда\s*(арт\s*бот|art\s*bot)|підтримати\s*(канал|розвиток)|з\s*повагою,\s*команда|якщо\s*ви\s*цінуєте\s*нашу\s*роботу|банку|номер\s*картки|ми зробили ще один крок|назустріч художникам|переходьте на сайт art fine nation|art fine nation/i.test(text)) return
     if (!positive.test(low)) return
     if (negative.test(low) && !/дедлайн|deadline|open call|резиденц|грант/.test(low)) return
 
