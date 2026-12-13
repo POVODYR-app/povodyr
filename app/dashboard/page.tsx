@@ -877,7 +877,7 @@ const hasAfn = visibleOpps.some((item) =>
               maxHeight: '85dvh', overflowY: 'auto', color: '#fff',
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <h3 style={{ margin: 0, fontSize: 18, color: '#34d399' }}>🤝 ЗНАЙШОВ, ХТО ШУКАЄ АРТ ПАРТНЕРА</h3>
+                <h3 style={{ margin: 0, fontSize: 18, color: '#34d399' }}>🤝 ЗНАЙШОВ КОМУ ЗАПРОПОНУВАТИ, ЩОБ ПРОДАТИ</h3>
                 <button
                   onClick={() => setIsCommercialModalOpen(false)}
                   style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: 18, cursor: 'pointer' }}
