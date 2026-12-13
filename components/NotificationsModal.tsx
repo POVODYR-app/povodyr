@@ -553,9 +553,11 @@ export default function NotificationsModal({
                     </div>
                   )}
 
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#64748b', marginTop: '10px' }}>
-                    <span>{formatDate(item.created_at)}</span>
-                  </div>
+                                    {!(/art fine nation|artfinenation/i.test(String(item.title || '') + String(item.link_url || ''))) && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: '#64748b', marginTop: '10px' }}>
+                      <span>{formatDate(item.created_at)}</span>
+                    </div>
+                  )}
                 </div>
               );
             })
