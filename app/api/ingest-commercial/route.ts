@@ -485,15 +485,23 @@ async function saveIngestRun(payload: {
 const GALLERY_NOTE = ' Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.'
 
 function withGalleryNote(item: CommercialItem): CommercialItem {
+  let source_url = item.source_url
+  // East West Fine Art — посилання на контакти галереї
+  if (/eastwestfineart\.com/i.test(source_url || '')) {
+    source_url = 'https://eastwestfineart.com/contact/locations/'
+  }
   const isGallery =
     item.subtype === 'gallery' ||
-    /loriginal|zatista|lartgallery|artdom|gallery/i.test(`${item.source_url} ${item.organization} ${item.title}`)
+    /loriginal|zatista|lartgallery|artdom|eastwestfineart|gallery/i.test(`${source_url} ${item.organization} ${item.title}`)
   if (!isGallery) return item
-  if (item.description && item.description.includes('Це галерея / консультант')) return item
+  if (item.description && item.description.includes('Це галерея / консультант')) {
+    return { ...item, source_url, subtype: 'gallery' }
+  }
   return {
     ...item,
+    source_url,
     description: ((item.description || '') + GALLERY_NOTE).slice(0, 1200),
-    subtype: item.subtype === 'gallery' ? 'gallery' : 'gallery',
+    subtype: 'gallery',
   }
 }
 
