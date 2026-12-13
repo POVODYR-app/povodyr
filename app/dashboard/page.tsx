@@ -886,7 +886,7 @@ const hasAfn = visibleOpps.some((item) =>
                 </button>
               </div>
               <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: 16 }}>
-                Запити від інтер'єрних студій, готелів, галерей та приватних колекціонерів на придбання та розміщення картин.
+                Галереї, консультанти та замовники, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {commercialOpportunities.length === 0 ? (
@@ -900,6 +900,11 @@ const hasAfn = visibleOpps.some((item) =>
                       </div>
                       <h4 style={{ margin: '0 0 4px 0', fontSize: '14px', fontWeight: 600, color: '#fff' }}>{comm.title}</h4>
                       <p style={{ margin: '0 0 6px 0', fontSize: '12px', color: '#94a3b8', lineHeight: 1.4 }}>{comm.description}</p>
+                      {(/gallery|галер|loriginal|zatista|lartgallery|artdom/i.test(String(comm.source_url || '') + String(comm.organization || '') + String(comm.subtype || ''))) && (
+                        <p style={{ margin: '0 0 8px 0', fontSize: '11px', color: '#34d399', lineHeight: 1.3 }}>
+                          Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.
+                        </p>
+                      )}
                       {comm.what_is_needed && (
                         <p style={{ margin: '0 0 6px 0', fontSize: '11px', color: '#34d399', lineHeight: 1.3 }}>
                           <strong>Вимоги:</strong> {comm.what_is_needed}
