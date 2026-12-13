@@ -900,7 +900,7 @@ const hasAfn = visibleOpps.some((item) =>
                       </div>
                       <h4 style={{ margin: '0 0 4px 0', fontSize: '14px', fontWeight: 600, color: '#fff' }}>{comm.title}</h4>
                       <p style={{ margin: '0 0 6px 0', fontSize: '12px', color: '#94a3b8', lineHeight: 1.4 }}>{comm.description}</p>
-                      {(/gallery|галер|loriginal|zatista|lartgallery|artdom/i.test(String(comm.source_url || '') + String(comm.organization || '') + String(comm.subtype || ''))) && (
+                      {(/gallery|галер|loriginal|zatista|lartgallery|artdom|eastwestfineart/i.test(String(comm.source_url || '') + String(comm.organization || '') + String(comm.subtype || ''))) && (
                         <p style={{ margin: '0 0 8px 0', fontSize: '11px', color: '#34d399', lineHeight: 1.3 }}>
                           Це галерея / консультант, які працюють з художниками. Ви можете запропонувати їм свої роботи на продаж або комісію.
                         </p>
@@ -915,7 +915,7 @@ const hasAfn = visibleOpps.some((item) =>
                         <div style={{ color: '#cbd5e1' }}>👤 Контактна особа: {comm.contact_person}</div>
                       </div>
                       <a
-                        href={comm.source_url}
+                        href={/eastwestfineart\.com/i.test(comm.source_url || '') ? 'https://eastwestfineart.com/contact/locations/' : comm.source_url}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
