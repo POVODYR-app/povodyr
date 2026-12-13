@@ -457,6 +457,7 @@ export function isRealBuyerRequest(input: CommercialDemandInput): boolean {
   if (!combined.trim()) return false
   const url = normalizeCommercialSourceUrl(input.source_url) || String(input.source_url || '')
   if (/library materials and processing/i.test(combined)) return false
+  if (/froshay|oc designer source|designer & artist|my (own )?work|artist selling/i.test(combined)) return false
   if (/\bart curator\b/i.test(combined) && !/public art|site[-\s]?specific|paintings?|живопис/i.test(combined)) return false
   if (/public art consultant/i.test(combined)) return false
   if (/\.pdf($|\?)/i.test(url) && /oregon\.gov/i.test(url)) return false
@@ -479,11 +480,10 @@ export function isRealBuyerRequest(input: CommercialDemandInput): boolean {
     if (/купимо|замовимо|закупівл|purchase|commission|looking to (buy|purchase|commission)|looking to buy/i.test(combined)) return true
   }
   // Галереї / консультанти, відкриті до оригінальних робіт (можна запропонувати свої картини)
-  const isPureArtistPage = /my (own )?work|artist selling|продаю свої|мої роботи|fine art for interior design|oc designer source|designer & artist/i.test(combined)
   if (
     /gallery|галере|art consultant|interior designer/i.test(combined) &&
     /original (paintings?|artwork|art)/i.test(combined) &&
-    !isPureArtistPage &&
+    !/my (own )?work|artist selling|продаю свої|мої роботи/i.test(combined) &&
     !isArtistSaleEvent(combined)
   ) return true
   return false
