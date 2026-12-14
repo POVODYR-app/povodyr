@@ -619,6 +619,7 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
       }
     }
     if (!title || title.length < 6) continue
+    if (/художник\s+\w+\s+о\.|detail\s+#|мир глазами|продаю\s+сво|мої\s+роботи|моя\s+картина/i.test(title)) continue
 
     const deadline = extractDeadlineFromText(draft.text)
     if (!isOpportunityValid(title, draft.text, deadline, sourceUrl)) continue
