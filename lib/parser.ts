@@ -222,6 +222,7 @@ function isOpportunityValid(
     if (/t\.me\//i.test(String(link || '')) && !isAllowedTelegramSource(String(link || ''))) return false
   if (DEAD_URL_RE.test(String(link || ''))) return false
   if (/instagram\.com|facebook\.com/i.test(String(link || ''))) return false
+  if (/художник\s+\w+\s+о\.|detail\s+#|мир глазами|виктор о\./i.test(title)) return false
   if (looksLikeListing(title, String(link || ''))) return false
 
   const titleLower = title.toLowerCase()
