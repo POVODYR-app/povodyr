@@ -566,9 +566,10 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
 
     const low = text.toLowerCase()
     // Жорстко пропускаємо саморекламу каналу ART BOT (не можливості)
-    if (/facebook\.com|instagram\.com|fb\.com|groups\//i.test(text)) return
-    if (/художник\s+\w+\s+о\.|detail\s+#|мир глазами|продаю\s+сво/i.test(text)) return
-    if (/команда\s*(арт\s*бот|art\s*bot)|підтримати\s*(канал|розвиток)|з\s*повагою,\s*команда|якщо\s*ви\s*цінуєте\s*нашу\s*роботу|банку|номер\s*картки|ми зробили ще один крок|назустріч художникам|переходьте на сайт art fine nation|оновили сторінку open call|art fine nation/i.test(text)) return
+    if (/facebook\.com|instagram\.com/i.test(text)) return
+    if (/команда\s*(арт\s*бот|art\s*bot)|підтримати\s*(канал|розвиток)|з\s*повагою,\s*команда|якщо\s*ви\s*цінуєте\s*нашу\s*роботу|банку|номер\s*картки/i.test(text)) return
+    // Промо AFN не відсікаємо повністю — воно має жити в картці AFN.
+    // З інших карток його приберемо пізніше при формуванні опису.
     if (!positive.test(low)) return
     if (negative.test(low) && !/дедлайн|deadline|open call|резиденц|грант/.test(low)) return
 
@@ -588,7 +589,6 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
   for (let i = 0; i < drafts.length; i += 1) {
     const draft = drafts[i]
     const sourceUrl = draft.external || draft.postHref
-    if (/facebook\.com|instagram\.com|fb\.com/i.test(sourceUrl)) continue
     if (BANNED_REGION_RE.test(`${draft.text} ${sourceUrl}`)) continue
     if (DEAD_URL_RE.test(sourceUrl) && !isAllowedTelegramSource(sourceUrl)) continue
 
@@ -636,7 +636,17 @@ export async function parseArtBotMe(logs: string[] = []): Promise<ParsedOpportun
         eligible_countries: geo.eligible,
         languages: ['uk'],
         ukrainians_eligible: true,
-        raw_description: draft.text.slice(0, 500),
+        raw_description: (() => {
+          const isAfnCard = /art fine nation|artfinenation/i.test(title + ' ' + sourceUrl)
+          if (isAfnCard) return draft.text.slice(0, 500)
+          return draft.text
+            .replace(/оновили сторінку open call на сайті art fine nation[^.]*\./gi, '')
+            .replace(/ми зробили ще один крок назустріч художникам[^.]*\./gi, '')
+            .replace(/переходьте на сайт art fine nation[^.]*\./gi, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 500)
+        })(),
       })
     )
   }
