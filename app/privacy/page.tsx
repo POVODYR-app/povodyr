@@ -11,8 +11,8 @@ export default function PrivacyPage() {
 
         <h2 style={{ marginTop: 32 }}>1. Хто є контролером даних</h2>
         <p>
-          <strong>[Вкажіть юридичну назву — ФОП / ТОВ]</strong><br />
-          Контакт для запитів щодо даних: <strong>support@povodyr.com</strong>
+          <strong>ФОП Желізняк Катерина Юріївна</strong><br />
+          Контакт для запитів щодо даних: <strong>povodyr.app@gmail.com</strong>
         </p>
 
         <h2 style={{ marginTop: 32 }}>2. Які дані ми збираємо</h2>
