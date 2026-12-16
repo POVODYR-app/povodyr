@@ -94,6 +94,10 @@ const CURATED_SOURCES: { url: string; name: string }[] = [
     url: 'https://artdom.com.ua/ua/informatsiya/kupumo-kartini-ukranskikh-khudozhnikv/',
     name: 'ArtDom — buyout of paintings by Ukrainian artists (including contemporary)',
   },
+  {
+    url: 'https://www.artplexgallery.com/en/submissions',
+    name: 'Artplex Gallery (Los Angeles) — international artists submissions, original contemporary art',
+  },
 ]
 
 const SEARCH_EXCLUDES =
@@ -126,6 +130,10 @@ const SEARCH_QUERIES: SearchQuery[] = [
   {
     q: `"art for interiors" OR "lobby artwork" ("original paintings" OR "fine art") (commission OR purchase) 2026 -facebook -instagram -etsy -amazon -shop -blog`,
     locale: { gl: 'uk', hl: 'en' },
+  },
+  {
+    q: `"open to international artists" OR "artists worldwide" OR "Ukrainian artists" (gallery OR "art consultant") ("original paintings" OR "fine art") (submissions OR commission OR purchase) 2026 -facebook -instagram -etsy`,
+    locale: { gl: 'us', hl: 'en' },
   },
 ]
 
@@ -492,7 +500,7 @@ function withGalleryNote(item: CommercialItem): CommercialItem {
   }
   const isGallery =
     item.subtype === 'gallery' ||
-    /loriginal|zatista|lartgallery|artdom|eastwestfineart|gallery/i.test(`${source_url} ${item.organization} ${item.title}`)
+    /loriginal|zatista|lartgallery|artdom|eastwestfineart|artplex|gallery/i.test(`${source_url} ${item.organization} ${item.title}`)
   if (!isGallery) return item
   if (item.description && item.description.includes('Це галерея / консультант')) {
     return { ...item, source_url, subtype: 'gallery' }
