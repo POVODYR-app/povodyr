@@ -2,6 +2,7 @@ import { NextResponse, NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import webpush from 'web-push';
+import { hasPaidAccess } from '../../../lib/access'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -32,7 +33,6 @@ function parseArrayField(raw: any): string[] {
   return [];
 }
 
-// Перевірка URL на наявність застарілих років у шляху
 function isArchivedUrl(url: string): boolean {
   if (!url) return false;
   return /\/(19\d\d|20[0-1]\d|202[0-4])\//.test(url);
@@ -79,18 +79,13 @@ export async function GET(request: NextRequest) {
 
     const ignoreKeywords = ['anniversary', 'celebrates', 'joined us', 'annual meeting', 'report', 're-cap', 'happy birthday'];
 
-    // Сувора фільтрація актуальності
     const validOpps = (opportunities || []).filter(opp => {
       const titleLower = String(opp.title || '').toLowerCase();
       const linkUrl = String(opp.link || opp.source_url || '');
 
-      // 1. Відсікаємо застарілі URL із роками до 2025
       if (isArchivedUrl(linkUrl)) return false;
-
-      // 2. Відсікаємо новинні заголовки
       if (ignoreKeywords.some(kw => titleLower.includes(kw))) return false;
-      
-      // 3. Перевірка дедлайну
+
       if (opp.deadline) {
         const deadlineDate = new Date(opp.deadline);
         if (!isNaN(deadlineDate.getTime()) && deadlineDate < new Date()) return false;
@@ -102,7 +97,12 @@ export async function GET(request: NextRequest) {
     let sentCount = 0;
     const logs: any[] = [];
 
+    const CABINET_URL = 'https://povodyr.vercel.app/dashboard';
+
     for (const user of users) {
+      // Відправляємо лише користувачам з доступом (тріал / платна / grace / exempt)
+      if (!hasPaidAccess(user)) continue;
+
       const userName = user.full_name ? user.full_name.trim() : '';
       const userCountries = parseArrayField(user.search_countries);
       const userTechniques = parseArrayField(user.techniques);
@@ -139,23 +139,24 @@ export async function GET(request: NextRequest) {
         const displayOpps = matchedOpps.slice(0, 5);
         title = `POVODYR: Знайдено ${matchedOpps.length} актуальних можливостей`;
 
+        // Тільки посилання на кабінет — без зовнішніх лінків
         const telegramList = displayOpps
-          .map(o => `• <a href="${o.link || o.source_url || 'https://povodyr.vercel.app/dashboard'}">${o.title || 'Мистецька можливість'}</a> (${o.country || 'Міжнародна'})`)
-          .join('\n\n');
+          .map(o => `• ${o.title || 'Мистецька можливість'} (${o.country || 'Міжнародна'})`)
+          .join('\n');
 
         const moreText = matchedOpps.length > 5 ? `\n<i>...та ще ${matchedOpps.length - 5} у кабінеті</i>\n` : '';
 
-        textMessage = `Привіт${userName ? ', ' + userName : ''}!\n\nЗнайдено <b>${matchedOpps.length}</b> актуальних можливостей під ваш профіль:\n\n${telegramList}\n${moreText}\n<a href="https://povodyr.vercel.app/dashboard">Переглянути всі в особистому кабінеті</a>`;
+        textMessage = `Привіт${userName ? ', ' + userName : ''}!\n\nЗнайдено <b>${matchedOpps.length}</b> актуальних можливостей під ваш профіль:\n\n${telegramList}\n${moreText}\n<a href="${CABINET_URL}">Переглянути всі в особистому кабінеті</a>`;
 
         const htmlItems = displayOpps
-          .map(o => `<li><a href="${o.link || o.source_url || 'https://povodyr.vercel.app/dashboard'}"><strong>${o.title || 'Мистецька можливість'}</strong></a> (${o.country || 'Міжнародна'})</li>`)
+          .map(o => `<li><strong>${o.title || 'Мистецька можливість'}</strong> (${o.country || 'Міжнародна'})</li>`)
           .join('');
 
-        emailHtml = `<p>Привіт${userName ? ', ' + userName : ''}!</p><p>Знайдено <strong>${matchedOpps.length}</strong> актуальних можливостей під ваш профіль:</p><ul>${htmlItems}</ul><p><a href="https://povodyr.vercel.app/dashboard">Переглянути всі в кабінеті</a></p>`;
+        emailHtml = `<p>Привіт${userName ? ', ' + userName : ''}!</p><p>Знайдено <strong>${matchedOpps.length}</strong> актуальних можливостей під ваш профіль:</p><ul>${htmlItems}</ul><p><a href="${CABINET_URL}">Переглянути всі в кабінеті</a></p>`;
       } else {
         title = 'POVODYR сьогодні перевірив можливості';
-        textMessage = `Привіт${userName ? ', ' + userName : ''}!\n\nЗа вашими параметрами нових актуальних оновлень сьогодні не знайдено. Продовжую моніторинг.`;
-        emailHtml = `<p>Привіт${userName ? ', ' + userName : ''}!</p><p>За вашими параметрами нових актуальних оновлень сьогодні не знайдено. Продовжую моніторинг.</p>`;
+        textMessage = `Привіт${userName ? ', ' + userName : ''}!\n\nЗа вашими параметрами нових актуальних оновлень сьогодні не знайдено. Продовжую моніторинг.\n\n<a href="${CABINET_URL}">Відкрити кабінет</a>`;
+        emailHtml = `<p>Привіт${userName ? ', ' + userName : ''}!</p><p>За вашими параметрами нових актуальних оновлень сьогодні не знайдено. Продовжую моніторинг.</p><p><a href="${CABINET_URL}">Відкрити кабінет</a></p>`;
       }
 
       let emailSent = false;
@@ -182,7 +183,7 @@ export async function GET(request: NextRequest) {
           await webpush.sendNotification(sub, JSON.stringify({
             title,
             body: matchedOpps.length > 0 ? `Знайдено ${matchedOpps.length} актуальних можливостей.` : 'Нових оновлень не знайдено.',
-            url: 'https://povodyr.vercel.app/dashboard'
+            url: CABINET_URL
           }));
           pushSent = true;
         } catch (e) {
@@ -198,7 +199,7 @@ export async function GET(request: NextRequest) {
         user_id: user.id,
         title,
         message: textMessage,
-        link_url: 'https://povodyr.vercel.app/dashboard',
+        link_url: CABINET_URL,
         is_read: false,
         sent_push: pushSent,
         sent_email: emailSent,

@@ -82,6 +82,22 @@ async function findUser(data: any) {
   return null
 }
 
+async function logPaymentEvent(payload: any) {
+  try {
+    await supabase.from('payment_events').insert({
+      order_reference: String(payload.orderReference || ''),
+      transaction_status: String(payload.transactionStatus || ''),
+      amount: Number(payload.amount) || null,
+      currency: String(payload.currency || ''),
+      client_email: String(payload.clientEmail || payload.email || ''),
+      raw: payload,
+      created_at: new Date().toISOString(),
+    })
+  } catch (e) {
+    console.error('[wayforpay] failed to log payment event', e)
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const raw = await request.text()
@@ -96,8 +112,12 @@ export async function POST(request: Request) {
     }
 
     if (data.merchantSignature && !verifyIncoming(data)) {
+      console.error('[wayforpay] invalid signature', data.orderReference)
       return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
     }
+
+    // Логуємо кожну подію (навіть якщо далі щось піде не так)
+    await logPaymentEvent(data)
 
     const status = String(data.transactionStatus || '')
     const orderReference = String(data.orderReference || '')
@@ -112,7 +132,7 @@ export async function POST(request: Request) {
         const base = currentEnd && currentEnd > now ? currentEnd : now
         const end = addMonths(base, plan.months)
 
-        await supabase
+        const { error: updateError } = await supabase
           .from('profiles')
           .update({
             subscription_status: 'active',
@@ -123,6 +143,16 @@ export async function POST(request: Request) {
             subscription_plan: plan.label,
           })
           .eq('id', user.id)
+
+        if (updateError) {
+          console.error('[wayforpay] failed to update profile after Approved', {
+            userId: user.id,
+            orderReference,
+            error: updateError.message,
+          })
+          // Повертаємо 500, щоб WayForPay повторив
+          return NextResponse.json({ error: 'Failed to update profile' }, { status: 500 })
+        }
       }
     }
 
