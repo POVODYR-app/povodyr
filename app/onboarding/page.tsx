@@ -141,7 +141,7 @@ export default function OnboardingPage() {
       active
         ? 'bg-blue-600 border-blue-500 text-white'
         : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
-    }`;
+    }` ;
 
   if (loading) {
     return (
@@ -344,7 +344,7 @@ export default function OnboardingPage() {
                 Якщо за 7 днів POVODYR мало знайшов цікавих для тебе можливостей — онови профіль, географію або техніки.
               </p>
               <p className="text-slate-300 text-sm mt-3 leading-relaxed">
-                Перші 7 днів пробного періоду — доступ до повноцінної роботи твого персонального асистента POVODYR. Далі твій персональний асистент потребує оплати за виконання своєї роботи - підписка від 135 грн/міс + комісія WayForPay 1%.
+                Перші 7 днів пробного періоду — доступ до повноцінної роботи твого персонального асистента POVODYR. Далі твій персональний асистент потребує оплати за виконання своєї роботи — підписка від 149 грн/міс + комісія WayForPay 1%.
               </p>
             </div>
             <button type="button" onClick={finishToDashboard} disabled={saving} className="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-lg font-semibold transition">
