@@ -11,8 +11,8 @@ export default function TermsPage() {
 
         <h2 style={{ marginTop: 32 }}>1. Хто надає послугу</h2>
         <p>
-          Сервіс надається: <strong>[Вкажіть юридичну назву — ФОП / ТОВ]</strong><br />
-          Код: <strong>[ЄДРПОУ]</strong><br />
+          Сервіс надається: <strong>ФОП Желізняк Катерина Юріївна</strong><br />
+          Код: <strong>3389814369</strong><br />
           Контакт: <strong>support@povodyr.com</strong> (або ваш email)
         </p>
 
@@ -56,7 +56,7 @@ export default function TermsPage() {
 
         <h2 style={{ marginTop: 32 }}>9. Контакти</h2>
         <p>
-          З питань щодо Умов: <strong>support@povodyr.com</strong>
+          З питань щодо Умов: <strong>povodyr.app@gmail.com</strong>
         </p>
 
         <div style={{ marginTop: 48 }}>
