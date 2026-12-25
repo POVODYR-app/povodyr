@@ -22,7 +22,7 @@ export default function RefundPage() {
 
         <h2 style={{ marginTop: 32 }}>3. Як подати запит</h2>
         <p>
-          Напишіть на <povodyr.app@gmail.com</strong> з темою «Повернення коштів» і вкажіть:
+          Напишіть на <strong>povodyr.app@gmail.com</strong> з темою «Повернення коштів» і вкажіть:
         </p>
         <ul>
           <li>Email акаунту</li>
