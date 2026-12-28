@@ -723,6 +723,71 @@ export async function parseNshuDir(logs: string[] = []): Promise<ParsedOpportuni
   return opportunities
 }
 
+export async function parseNgoGrants(logs: string[] = []): Promise<ParsedOpportunity[]> {
+  const opportunities: ParsedOpportunity[] = []
+  const pageUrl = 'https://t.me/s/ngo_grants'
+  const html = await fetchText(pageUrl, 10000)
+  if (!html) {
+    logs.push('NGO Grants: сторінка не відкрилась')
+    return opportunities
+  }
+
+  const $ = cheerio.load(html)
+  const blocks = $('.tgme_widget_message_wrap, .tgme_widget_message')
+  logs.push(`NGO Grants: блоків на сторінці ${blocks.length}`)
+
+  const positive = /грант|стипенд|конкурс|премі|fellowship|award|prize|deadline|дедлайн|подати|заявк|open to|україн|Ukraine/i
+
+  blocks.each((_, element) => {
+    const $el = $(element)
+    const text = $el.find('.tgme_widget_message_text').text().replace(/\s+/g, ' ').trim()
+    if (!text || text.length < 80) return
+    if (!positive.test(text)) return
+
+    const postHref =
+      $el.find('a.tgme_widget_message_date').attr('href') ||
+      $el.find('.tgme_widget_message_date').attr('href') ||
+      pageUrl
+
+    let external = ''
+    $el.find('a').each((__, a) => {
+      if (external) return
+      const href = String($(a).attr('href') || '')
+      if (/^https?:\/\//i.test(href) && !/t\.me\/|telegram\.me\//i.test(href)) {
+        external = href
+      }
+    })
+
+    const bold = $el.find('b, strong').first().text().replace(/\s+/g, ' ').trim()
+    let title = bold && bold.length >= 8 ? bold : text.split(/[.\n•]/)[0].slice(0, 140).trim()
+    if (!title || title.length < 6) return
+
+    const sourceUrl = external || postHref
+    const deadline = extractDeadlineFromText(text)
+    if (!isOpportunityValid(title, text, deadline, sourceUrl)) return
+
+    const geo = inferCountry(text)
+    opportunities.push(
+      baseOpportunity({
+        source_name: 'NGO Grants',
+        title,
+        link: sourceUrl,
+        source_url: sourceUrl,
+        type: inferType(title, text),
+        deadline,
+        country: geo.country || 'International',
+        eligible_countries: geo.eligible.length ? geo.eligible : ['International'],
+        languages: ['uk', 'en'],
+        ukrainians_eligible: true,
+        raw_description: text.slice(0, 500),
+      })
+    )
+  })
+
+  logs.push(`NGO Grants після фільтра: ${opportunities.length}`)
+  return opportunities
+}
+
 export async function parseArtFond(logs: string[] = []): Promise<ParsedOpportunity[]> {
   const opportunities: ParsedOpportunity[] = []
   const pageUrl = 'https://artfond.me/en/open-calls'
@@ -1088,6 +1153,8 @@ export async function fetchFromApprovedSources(logs: string[] = []): Promise<Par
   logs.push('Збір можливостей з Дирекції виставок НСХУ (t.me/nshu_dir)...')
   try {
     const nshuResults = await parseNshuDir(logs)
+    const ngoResults = await parseNgoGrants(logs)
+    opportunities.push(...ngoResults)
     allOpportunities.push.apply(allOpportunities, nshuResults)
   } catch (err: any) {
     logs.push(`Помилка НСХУ Дирекція: ${err.message}`)
