@@ -1154,7 +1154,7 @@ export async function fetchFromApprovedSources(logs: string[] = []): Promise<Par
   try {
     const nshuResults = await parseNshuDir(logs)
     const ngoResults = await parseNgoGrants(logs)
-    opportunities.push(...ngoResults)
+    allOpportunities.push.apply(allOpportunities, ngoResults)
     allOpportunities.push.apply(allOpportunities, nshuResults)
   } catch (err: any) {
     logs.push(`Помилка НСХУ Дирекція: ${err.message}`)
