@@ -4,6 +4,17 @@ import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useRouter } from 'next/navigation'
 
+async function linkPayment(accessToken: string) {
+  try {
+    await fetch('/api/link-payment', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + accessToken },
+    })
+  } catch {
+    // non-blocking
+  }
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -11,7 +22,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [resetSent, setResetSent] = useState(false)
   const router = useRouter()
-const handleResetPassword = async () => {
+
+  const handleResetPassword = async () => {
     const cleanEmail = email.trim()
     if (!cleanEmail) {
       setError('Введіть email, щоб надіслати посилання для відновлення')
@@ -30,6 +42,7 @@ const handleResetPassword = async () => {
       setResetSent(true)
     }
   }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -43,7 +56,11 @@ const handleResetPassword = async () => {
     if (error) {
       setError('Невірний email або пароль')
       setLoading(false)
-    } else if (data?.session) {
+      return
+    }
+
+    if (data?.session) {
+      await linkPayment(data.session.access_token)
       router.push('/dashboard')
       router.refresh()
     }
@@ -73,7 +90,7 @@ const handleResetPassword = async () => {
         <h1 style={{ fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 24 }}>
           Вхід у POVODYR
         </h1>
-{resetSent && (
+        {resetSent && (
           <div style={{
             padding: 12,
             backgroundColor: 'rgba(34, 197, 94, 0.15)',
@@ -147,7 +164,7 @@ const handleResetPassword = async () => {
               }}
             />
           </div>
-<button
+          <button
             type="button"
             onClick={handleResetPassword}
             disabled={loading}
@@ -183,6 +200,9 @@ const handleResetPassword = async () => {
             {loading ? 'Завантаження...' : 'Увійти'}
           </button>
         </form>
+        <a href="/register" style={{ display: 'block', textAlign: 'center', marginTop: 16, color: '#93c5fd', fontSize: 14 }}>
+          Немає акаунта? Створити
+        </a>
       </div>
     </main>
   )
