@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { planFromAmount } from '../../../../lib/access'
+import { planFromAmount } from '../../../lib/access'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
