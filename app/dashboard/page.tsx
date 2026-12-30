@@ -1,1 +1,1 @@
-PLACEHOLDER_WILL_REPLACE
+$(cat /tmp/povodyr_restore/app/dashboard/page.tsx)
