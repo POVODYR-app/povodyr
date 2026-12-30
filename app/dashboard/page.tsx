@@ -706,7 +706,23 @@ const hasAfn = visibleOpps.some((item) =>
         >
           ✨ Згенерувати Artist Statement
         </button>
-
+<button
+  onClick={() => window.location.href = '/pricing-calculator'}
+  style={{
+    width: '100%',
+    backgroundColor: '#7c3aed',
+    color: '#fff',
+    border: 'none',
+    borderRadius: 14,
+    padding: '16px',
+    fontSize: 16,
+    fontWeight: 700,
+    cursor: 'pointer',
+    marginBottom: 12,
+  }}
+>
+  Калькулятор вартості картини
+</button>
         <div style={{ marginBottom: 16, backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 16, overflow: 'hidden' }}>
           <button
             onClick={() => setIsGuideOpen(!isGuideOpen)}
