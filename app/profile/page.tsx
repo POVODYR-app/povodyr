@@ -686,7 +686,13 @@ export default function ProfilePage() {
             >
               Згенерувати Artist Statement
             </button>
-
+<button
+  type="button"
+  onClick={() => { window.location.href = '/pricing-calculator' }}
+  style={{ backgroundColor: '#7c3aed', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, cursor: 'pointer', fontWeight: 600, marginTop: 8, alignSelf: 'flex-start' }}
+>
+  Калькулятор вартості картин
+</button>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {artworks.map((art) => (
                 <div key={art.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#0f172a', padding: 12, borderRadius: 8, border: '1px solid #334155' }}>
