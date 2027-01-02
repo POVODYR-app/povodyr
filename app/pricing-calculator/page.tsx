@@ -52,7 +52,9 @@ const reason = accessReason({
 
 console.log('Access reason:', reason)
 
-setHasAccess(reason !== 'locked')
+// Постійний повний доступ для розробника (Vanda Orlova)
+const isDeveloper = user.id === 'ab434112-e337-4775-8326-55ed267c6032'
+setHasAccess(reason !== 'locked' || isDeveloper)
       setChecking(false)
     }
     checkAccess()
