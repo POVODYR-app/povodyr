@@ -1,10 +1,19 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@supabase/supabase-js'
+import { accessReason } from '../../lib/access'
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+)
 
 export default function PricingCalculatorPage() {
   const router = useRouter()
+  const [hasAccess, setHasAccess] = useState<boolean | null>(null)
+  const [checking, setChecking] = useState(true)
 
   const [artworkName, setArtworkName] = useState('')
   const [materials, setMaterials] = useState('0')
@@ -17,6 +26,33 @@ export default function PricingCalculatorPage() {
   const [currency, setCurrency] = useState<'UAH' | 'USD' | 'EUR'>('UAH')
 
   const [openTip, setOpenTip] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function checkAccess() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        router.push('/login')
+        return
+      }
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('billing_exempt, subscription_status, subscription_end, created_at')
+        .eq('id', user.id)
+        .single()
+
+      const reason = accessReason({
+        billing_exempt: profile?.billing_exempt,
+        subscription_status: profile?.subscription_status,
+        subscription_end: profile?.subscription_end,
+        created_at: profile?.created_at || user.created_at,
+      })
+
+      setHasAccess(reason !== 'locked')
+      setChecking(false)
+    }
+    checkAccess()
+  }, [router])
 
   const calc = useMemo(() => {
     const mat = parseFloat(materials) || 0
@@ -71,6 +107,44 @@ export default function PricingCalculatorPage() {
       )}
     </div>
   )
+
+  if (checking) {
+    return (
+      <div style={{ minHeight: '100vh', backgroundColor: '#0f172a', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        Перевірка доступу...
+      </div>
+    )
+  }
+
+  if (hasAccess === false) {
+    const subscribeUrl = process.env.NEXT_PUBLIC_SUBSCRIBE_URL || 'https://secure.wayforpay.com/sub/povodyr.com'
+    return (
+      <div style={{ minHeight: '100vh', backgroundColor: '#0f172a', color: '#ffffff', padding: '40px 16px', fontFamily: 'sans-serif' }}>
+        <div style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
+          <h1 style={{ fontSize: 22, marginBottom: 16 }}>Калькулятор вартості картин</h1>
+          <p style={{ fontSize: 15, color: '#cbd5e1', marginBottom: 24, lineHeight: 1.5 }}>
+            Калькулятор вартості картин доступний з активною підпискою або під час пробного періоду.
+          </p>
+          <a
+            href={subscribeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ display: 'inline-block', backgroundColor: '#16a34a', color: '#fff', textDecoration: 'none', borderRadius: 10, padding: '12px 20px', fontWeight: 700 }}
+          >
+            Оформити підписку
+          </a>
+          <div style={{ marginTop: 20 }}>
+            <button
+              onClick={() => router.push('/dashboard')}
+              style={{ backgroundColor: '#334155', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, cursor: 'pointer' }}
+            >
+              ← Назад на дашборд
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0f172a', color: '#ffffff', padding: '24px 16px', fontFamily: 'sans-serif' }}>
