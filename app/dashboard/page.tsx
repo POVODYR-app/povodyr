@@ -707,7 +707,20 @@ const hasAfn = visibleOpps.some((item) =>
           ✨ Згенерувати Artist Statement
         </button>
 <button
-  onClick={() => window.location.href = '/pricing-calculator'}
+  onClick={() => {
+    const reason = accessReason({
+      billing_exempt: billingProfile?.billing_exempt,
+      subscription_status: billingProfile?.subscription_status,
+      subscription_end: billingProfile?.subscription_end,
+      created_at: authCreatedAt,
+    })
+    if (reason === 'locked') {
+      alert('Калькулятор вартості картин доступний з активною підпискою або під час пробного періоду.')
+      window.open(process.env.NEXT_PUBLIC_SUBSCRIBE_URL || 'https://secure.wayforpay.com/sub/povodyr.com', '_blank')
+      return
+    }
+    window.location.href = '/pricing-calculator'
+  }}
   style={{
     width: '100%',
     backgroundColor: '#7c3aed',
@@ -721,7 +734,7 @@ const hasAfn = visibleOpps.some((item) =>
     marginBottom: 12,
   }}
 >
-  Калькулятор вартості картини
+  Калькулятор вартості картин
 </button>
         <div style={{ marginBottom: 16, backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 16, overflow: 'hidden' }}>
           <button
