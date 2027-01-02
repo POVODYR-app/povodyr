@@ -734,7 +734,7 @@ const hasAfn = visibleOpps.some((item) =>
     marginBottom: 12,
   }}
 >
-  Калькулятор вартості картин
+ 🧮 Калькулятор вартості картин
 </button>
         <div style={{ marginBottom: 16, backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 16, overflow: 'hidden' }}>
           <button
