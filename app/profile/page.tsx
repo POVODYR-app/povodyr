@@ -688,7 +688,20 @@ export default function ProfilePage() {
             </button>
 <button
   type="button"
-  onClick={() => { window.location.href = '/pricing-calculator' }}
+  onClick={() => {
+    const reason = accessReason({
+      billing_exempt: isBillingExempt,
+      subscription_status: subscriptionStatus,
+      subscription_end: subscriptionEnd,
+      created_at: authCreatedAt,
+    })
+    if (reason === 'locked') {
+      alert('Калькулятор вартості картин доступний з активною підпискою або під час пробного періоду.')
+      window.open(process.env.NEXT_PUBLIC_SUBSCRIBE_URL || 'https://secure.wayforpay.com/sub/povodyr.com', '_blank')
+      return
+    }
+    window.location.href = '/pricing-calculator'
+  }}
   style={{ backgroundColor: '#7c3aed', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, cursor: 'pointer', fontWeight: 600, marginTop: 8, alignSelf: 'flex-start' }}
 >
   Калькулятор вартості картин
