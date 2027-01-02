@@ -702,9 +702,9 @@ export default function ProfilePage() {
     }
     window.location.href = '/pricing-calculator'
   }}
-  style={{ backgroundColor: '#7c3aed', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, cursor: 'pointer', fontWeight: 600, marginTop: 8, alignSelf: 'flex-start' }}
+  style={{ backgroundColor: '#7c3aed', color: '#fff', border: 'none', padding: '10px 16px', borderRadius: 8, cursor: 'pointer', fontWeight: 600, marginTop: 8, alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8 }}
 >
-  Калькулятор вартості картин
+  🧮 Калькулятор вартості картин
 </button>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {artworks.map((art) => (
