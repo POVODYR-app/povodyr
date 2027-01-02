@@ -35,20 +35,24 @@ export default function PricingCalculatorPage() {
         return
       }
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('billing_exempt, subscription_status, subscription_end, created_at')
-        .eq('id', user.id)
-        .single()
+      const { data: profile, error } = await supabase
+  .from('profiles')
+  .select('billing_exempt, subscription_status, subscription_end, created_at')
+  .eq('id', user.id)
+  .single()
 
-      const reason = accessReason({
-        billing_exempt: profile?.billing_exempt,
-        subscription_status: profile?.subscription_status,
-        subscription_end: profile?.subscription_end,
-        created_at: profile?.created_at || user.created_at,
-      })
+console.log('Calculator access check:', { profile, error, userId: user.id })
 
-      setHasAccess(reason !== 'locked')
+const reason = accessReason({
+  billing_exempt: !!profile?.billing_exempt,
+  subscription_status: profile?.subscription_status,
+  subscription_end: profile?.subscription_end,
+  created_at: profile?.created_at || user.created_at,
+})
+
+console.log('Access reason:', reason)
+
+setHasAccess(reason !== 'locked')
       setChecking(false)
     }
     checkAccess()
